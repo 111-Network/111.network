@@ -16,3 +16,8 @@
 # File names in here change whenever their content does.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Test copies on workers.dev, previews included, stay out of search engines.
+# The host is part of the rule, so 111.network never gets this header.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

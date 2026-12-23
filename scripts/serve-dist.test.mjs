@@ -34,6 +34,15 @@ describe("public/_headers", () => {
     for (const page of ["/", "/demo", "/terms", "/nowhere", "/llms.txt"]) expect(headersFor(rules, page)).toEqual(security)
     expect(headersFor(rules, "/_astro/x.js")).toEqual({ ...security, "cache-control": "public, max-age=31536000, immutable" })
   })
+
+  it("keeps copies on workers.dev out of search engines, and never the site itself", () => {
+    const robots = (host) => headersFor(rules, "/demo", host)["x-robots-tag"]
+    expect(robots("111-network.example.workers.dev")).toBe("noindex")
+    expect(robots("abc123-111-network.example.workers.dev")).toBe("noindex")
+    for (const host of ["111.network", "www.111.network", "localhost", "a.workers.dev.111.network"]) {
+      expect(robots(host), host).toBeUndefined()
+    }
+  })
 })
 
 describe("server", () => {

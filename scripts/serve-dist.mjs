@@ -38,15 +38,26 @@ const TYPES = {
 const TEXT = /^text\/|json|xml/
 const DEFAULT_CACHE = "public, max-age=0, must-revalidate"
 
-/** Parse a _headers file into [{ pattern, headers: [[name, value]] }]. Only `*` wildcards are supported. */
+/** "*" matches anything, ":name" anything up to the next dot or slash. */
+function matcher(source) {
+  const escaped = source.replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+  return new RegExp(`^${escaped.replaceAll("*", ".*").replace(/:[a-z]\w*/gi, "[^/.]+")}$`)
+}
+
+/**
+ * Parse a _headers file into [{ host, pattern, headers: [[name, value]] }].
+ * Supports `*`, and rules for one host only ("https://:name.example.com/*",
+ * where `:name` is any text without a dot or slash).
+ */
 export function parseHeaders(text) {
   const rules = []
   for (const line of text.split("\n")) {
     const trimmed = line.trim()
     if (!trimmed || trimmed.startsWith("#")) continue
     if (/^\S/.test(line)) {
-      const source = trimmed.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-      rules.push({ pattern: new RegExp(`^${source.join(".*")}$`), headers: [] })
+      const [, host, address] = trimmed.match(/^(?:https:\/\/([^/]+))?(\/.*)$/) ?? []
+      if (!address) throw new Error(`_headers: cannot read "${trimmed}"`)
+      rules.push({ host: host && matcher(host), pattern: matcher(address), headers: [] })
       continue
     }
     const colon = trimmed.indexOf(":")
@@ -56,11 +67,11 @@ export function parseHeaders(text) {
   return rules
 }
 
-/** The headers the rules set for a path, as { name: value }; matching rules are joined with a comma. */
-export function headersFor(rules, pathname) {
+/** The headers the rules set for a path on a host, as { name: value }; matching rules are joined with a comma. */
+export function headersFor(rules, pathname, hostname = "localhost") {
   const out = {}
-  for (const { pattern, headers } of rules) {
-    if (!pattern.test(pathname)) continue
+  for (const { host, pattern, headers } of rules) {
+    if (!pattern.test(pathname) || (host && !host.test(hostname))) continue
     for (const [name, value] of headers) out[name] = out[name] === undefined ? value : `${out[name]}, ${value}`
   }
   return out
