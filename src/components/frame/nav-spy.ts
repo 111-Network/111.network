@@ -7,7 +7,7 @@ import { SPY_ROOT_MARGIN, pickActive } from "./nav-model"
 // It watches a thin band at the reading line, so no offsetTop reads, no scroll
 // handler and no timers. Started by the first subscriber, stopped by the last.
 //
-// CLIENT COMPONENTS ONLY (useSyncExternalStore; subscribing touches the DOM).
+// For React islands (useSyncExternalStore; subscribing touches the DOM).
 
 type Listener = () => void
 

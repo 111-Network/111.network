@@ -1,0 +1,42 @@
+---
+// Plain-word notes beside the reverse.
+const LABEL = "font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+
+/** The fine print: what the bench shows, in plain words. */
+const NOTES: readonly { term: string; text: string }[] = [
+  {
+    term: "Label",
+    text: "Display only: a short name to read out loud, never proof. Anyone can print a label; a peer trusts the key it pinned first.",
+  },
+  {
+    term: "Seal",
+    text: "Every announcement carries the node's seal. Its key vouches for the node, and a changed word breaks it.",
+  },
+  {
+    term: "Gateway",
+    text: "When the node acts as a gateway, the same keypair anchors it on the global network.",
+  },
+  {
+    term: "Backup",
+    text: "Optional. Everything works without one.",
+  },
+  {
+    term: "Demo checksum",
+    text: "The tamper step uses a toy checksum as a stand-in for the real signature.",
+  },
+]
+---
+
+<div class="min-w-0">
+  <h3 class={LABEL}>fine print</h3>
+  <ul class="mt-4 space-y-3 font-mono text-xs leading-relaxed text-muted-foreground">
+    {NOTES.map((note) => (
+      <li class="flex gap-2">
+        <span aria-hidden="true">{">"}</span>
+        <span>
+          <span class="text-foreground">{note.term}.</span> {note.text}
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>

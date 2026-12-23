@@ -1,4 +1,4 @@
-// The demo engine barrel (plain TS: safe in Server Components, vitest and client code alike).
+// The demo engine barrel (plain TS: safe in .astro files, vitest and islands alike).
 // React bindings live in "@/components/demo/engine/react" (client only).
 export * from "./types"
 export * from "./clock"

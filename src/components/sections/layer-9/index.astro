@@ -1,0 +1,19 @@
+---
+import { FollowingDevice } from "@/components/common/following-device"
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import { HealBench } from "./bench"
+import EvolutionTiles from "./evolution-tiles.astro"
+import PrSpecs from "./pr-specs.astro"
+
+// Layer 9 · Self-Healing & Evolution: "Pull Request Bench" + "Gate Rail"
+// (plan §5 L9, V6 + V7 stepper, W13). Only the bench is an island.
+---
+
+<LayerSection n={9}>
+  <FollowingDevice slot="aside" client:visible={NEAR} />
+  <HealBench client:visible={NEAR}>
+    <PrSpecs slot="specs" />
+  </HealBench>
+  <EvolutionTiles />
+</LayerSection>

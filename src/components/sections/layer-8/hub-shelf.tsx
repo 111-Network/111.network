@@ -1,5 +1,3 @@
-"use client"
-
 import { Panel } from "@/components/common/panel"
 import { useDevice } from "@/lib/device-store"
 import { deviceById, type DeviceId } from "@/lib/devices"

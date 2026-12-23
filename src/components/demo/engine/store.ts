@@ -1,13 +1,12 @@
 // The demo store (plan §6.5 "Store"): a FACTORY, never a singleton, read through
-// useSyncExternalStore (engine/react.tsx). Plain TS: no React, no Next. Safe to create during
+// useSyncExternalStore (engine/react.tsx). Plain TS: no React. Safe to create during
 // render or on the server: it touches window only in start(), navigate() and URL sync.
 //
 // router "url"   (/demo): parses location.hash on start() and on hashchange + popstate; every route
-//                change in state is written back with history.pushState (App Router's pushState does
+//                change in state is written back with history.pushState (pushState does
 //                not fire hashchange, so the store applies the route itself). It only ever acts while
-//                the page is still the one it started on: Next handles a Back to "/" inside a
-//                transition, so /demo is still mounted when that popstate arrives, and the home
-//                page's "#layer-4" must never be read as a route or rewritten.
+//                the address is still the page it started on, so another page's "#layer-4" can never be
+//                read as a route or rewritten.
 // router "memory" (the L4 teaser): never touches location; hrefFor() points at the full /demo.
 import { DEMO_PATH } from "@/lib/site"
 import { createRng } from "@/lib/prng"

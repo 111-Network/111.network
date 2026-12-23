@@ -1,0 +1,22 @@
+---
+import { getLayer } from "@/lib/layers"
+
+// The drawing's title block: the four layer specs.
+const LABEL = "font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+const layer = getLayer(6)
+---
+
+<div class="relative mt-8 border border-border bg-background">
+  <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
+    <span class={LABEL}>Specifications</span>
+    <span class={LABEL}>Sheet {layer.ghost}</span>
+  </div>
+  <dl class="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+    {layer.specs.map((spec) => (
+      <div class="bg-background px-4 py-3">
+        <dt class={LABEL}>{spec.label}</dt>
+        <dd class="mt-1 font-mono text-sm font-bold text-foreground">{spec.value}</dd>
+      </div>
+    ))}
+  </dl>
+</div>

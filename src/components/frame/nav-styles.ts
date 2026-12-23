@@ -1,8 +1,4 @@
-// Class strings shared by the nav's overlay triggers: the server-rendered
-// placeholder buttons (nav-overlays.tsx) and the real Radix triggers that
-// replace them once their code has loaded (nav-install-popover.tsx,
-// nav-menu-sheet.tsx). Both must render identically, so nothing moves or
-// changes colour when one is swapped for the other.
+// Class strings shared by the header's static links and its islands.
 
 /** The site focus ring (P0 contract). */
 export const FOCUS = "focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none"

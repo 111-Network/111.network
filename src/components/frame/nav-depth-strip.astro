@@ -1,0 +1,46 @@
+---
+import { LAYERS } from "@/lib/layers"
+
+// The 2 px, ten-segment depth strip on the header's bottom edge (plan §4.1).
+// Segment N fills as section layer-N passes the reading line. A passive scroll
+// listener schedules one rAF update; there is no transition, so under reduced
+// motion (instant scrolling) the strip simply jumps with the page.
+---
+
+<div data-depth-strip aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 flex h-0.5 gap-px">
+  {LAYERS.map(() => (
+    <span class="relative flex-1 overflow-hidden bg-border">
+      <span data-fill class="absolute inset-0 origin-left bg-foreground [transform:scaleX(0)]"></span>
+    </span>
+  ))}
+</div>
+
+<script>
+  import { READING_LINE, segmentFills } from "@/components/frame/nav-model"
+  import { LAYERS } from "@/lib/layers"
+
+  const fills = [...document.querySelectorAll<HTMLElement>("[data-depth-strip] [data-fill]")]
+  const sections = LAYERS.map((layer) => document.getElementById(layer.id))
+  const last = fills.map(() => -1)
+  let raf = 0
+
+  const update = () => {
+    raf = 0
+    const boxes = sections.map((el) => el?.getBoundingClientRect() ?? null)
+    segmentFills(boxes, window.innerHeight * READING_LINE).forEach((value, i) => {
+      const fill = fills[i]
+      if (!fill || last[i] === value) return
+      last[i] = value
+      fill.style.transform = `scaleX(${value})`
+    })
+  }
+  const schedule = () => {
+    if (raf === 0) raf = requestAnimationFrame(update)
+  }
+
+  update()
+  window.addEventListener("scroll", schedule, { passive: true })
+  window.addEventListener("resize", schedule, { passive: true })
+  // Sections that grow or shrink (open drawers, late fonts) move the others.
+  new ResizeObserver(schedule).observe(document.body)
+</script>

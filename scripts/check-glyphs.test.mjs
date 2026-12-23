@@ -24,7 +24,7 @@ describe("Geist Mono coverage", () => {
     for (const ch of "■□▪▫▸◂◐◑✓✗★☐☑") expect(isCovered(ch.codePointAt(0)), ch).toBe(false)
   })
 
-  it.skipIf(live === null)("matches the installed font's cmap (regenerate GEIST_MONO_CHARSET after a geist upgrade)", () => {
+  it.skipIf(live === null)("matches the font file's cmap (regenerate GEIST_MONO_CHARSET when the font file changes)", () => {
     expect(GEIST_MONO_CHARSET).toBe(live)
   })
 })

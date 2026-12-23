@@ -1,18 +1,20 @@
-import { createElement } from "react"
-import { renderToString } from "react-dom/server"
-import { describe, expect, it } from "vitest"
+import { beforeAll, describe, expect, it } from "vitest"
 import { getLayer } from "@/lib/layers"
-import { Layer5 } from "./index"
+import { renderAstro } from "@/lib/render-astro"
+import Layer5 from "./index.astro"
 import { CARGO_KINDS, HUB_SEES, PASSER_SEES, STATIONS } from "./model"
 
 // The static copy must be in the server HTML (the copy check reads it, and it
 // reads without JavaScript): the receipt's first state, the station notes and
 // disclosure lines, the four specs and the cargo row.
 describe("Layer5 server render", () => {
-  const html = renderToString(createElement(Layer5))
-    .replace(/<!-- -->/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&#x27;/g, "'")
+  let html = ""
+  beforeAll(async () => {
+    html = (await renderAstro(Layer5))
+      .replace(/<!-- -->/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&#x27;/g, "'")
+  })
 
   it("renders the section with its id and title", () => {
     expect(html).toContain('id="layer-5"')

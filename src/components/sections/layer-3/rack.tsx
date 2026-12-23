@@ -1,9 +1,8 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-// Rack hardware primitives for the L3 patch bay. No hooks and no
-// "use client": the server-rendered spec plate and the client patch bay
-// both use them.
+// Rack hardware primitives for the L3 patch bay. No hooks: the static
+// spec plate and the patch bay island both use them.
 
 /** Four h-1 w-1 screw dots in the corners of a rack panel (parent must be `relative`). */
 export function Screws() {

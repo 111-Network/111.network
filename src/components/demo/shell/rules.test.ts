@@ -65,10 +65,8 @@ describe("demo shell and view sources follow the port rules", () => {
     })
   }
 
-  it("the two islands are client modules; the pure helpers stay React-free", () => {
+  it("the pure helpers stay React-free", () => {
     const byName = new Map(files.map((f) => [f.name, f.code]))
-    expect(byName.get("demo-app.tsx")).toMatch(/^"use client"/)
-    expect(byName.get("demo-window.tsx")).toMatch(/^"use client"/)
     for (const pure of ["shell/nav.ts", "shell/layout.ts", "shell/route-keys.ts", "shell/announcer.ts", "shell/service-page.ts", "shell/frame-ids.ts", "shell/copy.ts", "shell/select.ts"]) {
       expect({ pure, react: /from\s+["']react(-dom)?["']/.test(byName.get(pure) ?? "react") }).toEqual({ pure, react: false })
     }

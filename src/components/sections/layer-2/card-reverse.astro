@@ -1,0 +1,32 @@
+---
+import { Panel } from "@/components/common/panel"
+import { getLayer } from "@/lib/layers"
+
+// The four layer specs, printed as the reverse of the ID card.
+const LABEL = "font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+
+/** Decorative machine-readable strip along the card's reverse. */
+const READ_STRIP = "NODE<<ISSUED<BY<NOBODY<<NO<PHONE<<NO<EMAIL<<NO<REGISTRY<<<<<<<<<<<<<<<<<<<<<<<<"
+
+const { specs } = getLayer(2)
+---
+
+<Panel className="min-w-0 lg:self-start">
+  <div class="border-b border-border px-4 py-2">
+    <h3 class={LABEL}>reverse of the card</h3>
+  </div>
+  <dl class="grid gap-px bg-border sm:grid-cols-2">
+    {specs.map((spec) => (
+      <div class="bg-card px-4 py-3">
+        <dt class={LABEL}>{spec.label}</dt>
+        <dd class="mt-1 font-mono text-sm font-bold text-foreground">{spec.value}</dd>
+      </div>
+    ))}
+  </dl>
+  <p
+    aria-hidden="true"
+    class="overflow-hidden border-t border-border px-4 py-2 font-mono text-[10px] tracking-[0.2em] whitespace-nowrap text-muted-foreground"
+  >
+    {READ_STRIP}
+  </p>
+</Panel>

@@ -1,0 +1,40 @@
+---
+import LayerSection from "@/components/common/layer-section.astro"
+import { getLayer } from "@/lib/layers"
+import NodeWindow from "./node-window.astro"
+
+// Layer 4 · Interface & Dashboard: the Node Window teaser + the bold demo CTA (plan §5 L4, W12).
+const { specs, demoHref } = getLayer(4)
+---
+
+<LayerSection n={4} footer={false}>
+  <div class="mt-12">
+    <NodeWindow />
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+    <dl class="grid border border-border sm:grid-cols-2 xl:grid-cols-4">
+      {specs.map((spec) => (
+        <div class="flex flex-col gap-1 border-b border-border px-4 py-3 last:border-b-0 sm:odd:border-r xl:border-b-0 xl:border-r xl:last:border-r-0">
+          <dt class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{spec.label}</dt>
+          <dd class="font-mono text-sm font-bold text-foreground">{spec.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="flex flex-col items-stretch gap-2 sm:items-start lg:items-end">
+      <a
+        href={demoHref}
+        class="group inline-flex min-h-14 items-center justify-center gap-3 border border-foreground bg-foreground px-5 py-4 text-center font-mono text-sm font-bold uppercase tracking-wider text-background sm:px-8 sm:text-base transition-colors duration-200 hover:bg-transparent hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+      >
+        Open the full dashboard demo
+        <span aria-hidden="true" class="shrink-0 whitespace-nowrap transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none">
+          {"->"}
+        </span>
+      </a>
+      <p class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        Interactive · sample data · nothing leaves the page
+      </p>
+    </div>
+  </div>
+</LayerSection>

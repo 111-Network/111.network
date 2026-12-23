@@ -1,5 +1,3 @@
-"use client"
-
 import { useReducer, useRef } from "react"
 import { ChipGroup } from "@/components/common/chip-group"
 import { LiveLine } from "@/components/common/live-line"

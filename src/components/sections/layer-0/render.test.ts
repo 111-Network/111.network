@@ -1,13 +1,15 @@
-import { createElement } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it } from "vitest"
-import { Layer0 } from "./index"
+import { beforeAll, describe, expect, it } from "vitest"
+import { renderAstro } from "@/lib/render-astro"
+import Layer0 from "./index.astro"
 
 // Server-render smoke test of the whole section (no DOM needed): the first
 // paint carries the static copy and has no motion (W14: nothing animates on
 // page load; the deal / fade classes appear only after a click).
 
-const html = renderToStaticMarkup(createElement(Layer0))
+let html = ""
+beforeAll(async () => {
+  html = (await renderAstro(Layer0)).replaceAll("<!-- -->", "")
+})
 
 describe("Layer0 first paint", () => {
   it("renders the section shell with its title id", () => {

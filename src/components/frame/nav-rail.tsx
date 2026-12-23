@@ -1,5 +1,3 @@
-"use client"
-
 import { LAYERS } from "@/lib/layers"
 import { cn } from "@/lib/utils"
 import { AnchorLink } from "./nav-anchor-link"

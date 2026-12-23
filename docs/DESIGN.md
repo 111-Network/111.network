@@ -79,11 +79,11 @@ A fresh, sharp, energetic orange: `signal` (`#ff5500`, Tailwind `bg-signal` / `t
 
 | Role | Font | Fallback | Usage |
 |------|------|----------|-------|
-| Display / Headings | **Geist Pixel Line** | system monospace | Hero titles, section H2s, ghost numbers. Only the Line face, loaded with `next/font/local` from `src/app/fonts/` (not `geist/font/pixel`, which preloads all five faces). |
-| Body / UI | **Geist Mono** (variable) | system monospace | All body text, labels, buttons, terminal output, metadata. Loaded via `geist/font/mono`. |
+| Display / Headings | **Geist Pixel Line** | system monospace | Hero titles, section H2s, ghost numbers. Only the Line face, from `src/assets/fonts/`. |
+| Body / UI | **Geist Mono** (variable) | system monospace | All body text, labels, buttons, terminal output, metadata. From `src/assets/fonts/`. |
 | Pixel Accent | **Silkscreen** | `Geist Mono`, `monospace` | Nav logo (`MONO_HUB`), pixel badges. Weight 400/700. |
 
-> **Important**: The root layout applies `font-mono` to the body. All text defaults to Geist Mono unless explicitly overridden with `font-pixel-line`.
+> **Important**: The layout (`src/layouts/base.astro`) applies `font-mono` to the body. All text defaults to Geist Mono unless explicitly overridden with `font-pixel-line`.
 
 ### Type Scale
 
@@ -344,56 +344,13 @@ Used for emphasis bands (network header, active nav item):
 
 ### Motion budget
 
-At most two JavaScript-driven loops in view at once. Every loop is gated by in-view (`useInViewPlay`) and tab visibility (`usePageVisible`) through `<MotionRoot>`. Inside /demo, motion is only a response to a click; data panels get no entrance animations.
+At most two JavaScript-driven loops in view at once. Every loop runs only while its element is in view and the tab is visible (`playInView` in `src/lib/in-view.ts`; `useInViewPlay` in React). Inside /demo, motion is only a response to a click; data panels get no entrance animations.
 
-### Framer Motion Patterns
+### Motion Patterns
 
-> `framer-motion` and `lucide-react` are denied under `src/components/demo/**` (`scripts/check-copy.mjs` `demoImports`).
+There is no motion library. Islands use CSS transitions and the keyframes above; typed text (install box, boot log, terminal) runs through `useTypedLines`, never a bare `setInterval`. Sections have no scroll-triggered entrance.
 
-**Scroll-triggered entrance** (used on every section):
-
-```jsx
-<motion.div
-  initial={{ opacity: 0, y: 20 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  viewport={{ once: true }}
-  transition={{ duration: 0.5 }}
->
-```
-
-**Staggered children** (specs, metrics, blocks):
-
-```jsx
-<motion.div
-  initial={{ opacity: 0, x: 20 }}
-  whileInView={{ opacity: 1, x: 0 }}
-  viewport={{ once: true }}
-  transition={{ delay: 0.2 + index * 0.1 }}
->
-```
-
-**Typewriter / boot sequence** (kernel, mini-terminal):
-
-**Legacy pattern (pre-redesign):** lines revealed one-by-one via `setInterval(..., 150-200ms)` with `motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}`. Today a loop runs through `useInViewPlay` / `usePageVisible` under `<MotionRoot>`, never a bare `setInterval`.
-
-**Live indicators**:
-
-```jsx
-<motion.div
-  animate={{ opacity: [1, 0.3, 1] }}
-  transition={{ repeat: Infinity, duration: 1.5 }}
-  className="h-2.5 w-2.5 bg-foreground"
-/>
-```
-
-**Scroll indicator bounce**:
-
-```jsx
-<motion.div
-  animate={{ y: [0, 6, 0] }}
-  transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-/>
-```
+> A motion package and `lucide-react` are denied under `src/components/demo/**` (`scripts/check-copy.mjs` `demoImports`).
 
 ### Reduced Motion
 
@@ -426,11 +383,10 @@ JS-side: `prefers-reduced-motion` disables the ASCII background animation and sc
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Next.js 16 (App Router) |
-| React | 19.2.4 |
+| Framework | Astro (static), React 19 for the interactive parts |
 | Styling | Tailwind CSS 4 |
-| Animation | Framer Motion |
-| Fonts | Geist Mono, Geist Pixel Line, Silkscreen (Google Fonts) |
+| Animation | CSS, plus small script loops for typing and the hero field |
+| Fonts | Geist Mono, Geist Pixel Line, Silkscreen; self-hosted |
 | UI Primitives | shadcn/ui (new-york style, neutral base, CSS variables) |
 | Icons | Lucide React |
 

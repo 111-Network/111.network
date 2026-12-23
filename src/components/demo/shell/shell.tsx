@@ -11,7 +11,7 @@
 //    scroll lock; `inert` on the content column only while the drawer is open. Nothing is fixed.
 // 5. The node chip badge is plain device words (world.self.badge, "LAPTOP").
 // Embedded (the L4 window, memory router): no page landmarks of its own (no <main>, no second
-// "Main" nav, no skip button) and view headings start at 3; see ShellContextValue.
+// "Main" nav) and view headings start at 3; see ShellContextValue.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { SITE_NAME } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -25,7 +25,6 @@ import { LiveRegion, useLiveRegion } from "./live-region"
 import { RouteView } from "./route-view"
 import { selectDrawerOpen, selectLayoutPref, selectNavCount, selectRailCollapsed } from "./select"
 import { Sidebar, type CloseFocus } from "./sidebar"
-import { SkipToMain } from "./skip-to-main"
 
 export interface ShellProps {
   /** Classes for the shell root; it must get a height from its parent (default "h-full"). */
@@ -33,22 +32,16 @@ export interface ShellProps {
   /** Id of the main area. /demo passes DEMO_MAIN_ID so the page's skip button can reach it. */
   mainId?: string
   /**
-   * Render the shell's own skip button first in the root. Default: on, except when embedded. /demo
-   * renders one at the top of the page instead and passes false.
-   */
-  skipLink?: boolean
-  /**
    * Embedded in another page (the Layer 4 window): the main area is a labelled region instead of a
-   * <main>, the sidebar nav is "Dashboard", there is no skip button and view headings start at 3.
+   * <main>, the sidebar nav is "Dashboard" and view headings start at 3.
    * Default: the memory router (the teaser) is embedded, the url router (/demo) is not.
    */
   embedded?: boolean
 }
 
-export function Shell({ className = "h-full", mainId: mainIdProp, skipLink, embedded: embeddedProp }: ShellProps) {
+export function Shell({ className = "h-full", mainId: mainIdProp, embedded: embeddedProp }: ShellProps) {
   const store = useDemoStore()
   const embedded = embeddedProp ?? store.options.router === "memory"
-  const showSkip = skipLink ?? !embedded
   const dispatch = useDispatch()
   const uid = useId()
   const ids = useMemo(
@@ -154,17 +147,7 @@ export function Shell({ className = "h-full", mainId: mainIdProp, skipLink, embe
   const urlRouter = store.options.router === "url"
   useEffect(() => {
     if (!urlRouter || title === "") return
-    const wanted = `${title} · ${SHELL_COPY.pageTitle} · ${SITE_NAME}`
-    document.title = wanted
-    // The page's <title> hydrates after this island and puts the server title back on a deep link,
-    // so re-apply ours whenever it changes under us while this view is open. Watch all of <head>,
-    // not one <title> node: React may replace the element instead of editing its text, and an
-    // observer on the old node would never fire. Writing the same title again is a no-op here.
-    const observer = new MutationObserver(() => {
-      if (document.title !== wanted) document.title = wanted
-    })
-    observer.observe(document.head, { childList: true, characterData: true, subtree: true })
-    return () => observer.disconnect()
+    document.title = `${title} · ${SHELL_COPY.pageTitle} · ${SITE_NAME}`
   }, [urlRouter, title])
 
   // ------------------------------------------------------------------------------- live region
@@ -190,7 +173,6 @@ export function Shell({ className = "h-full", mainId: mainIdProp, skipLink, embe
         data-layout={layout}
         className={cn("@container relative flex w-full min-w-0 overflow-hidden bg-background font-mono text-foreground", className)}
       >
-        {showSkip ? <SkipToMain targetId={mainId}>{SHELL_COPY.skip}</SkipToMain> : null}
         <Sidebar ids={ids} layout={layout} drawerActive={drawerActive} onClose={closeDrawer} onNavigate={onNavigate} />
         <div inert={drawerActive} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <Header layout={layout} menuId={ids.menu} sidebarId={ids.sidebar} drawerActive={drawerActive} onMenu={openDrawer} />

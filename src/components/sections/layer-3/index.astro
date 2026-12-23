@@ -1,0 +1,18 @@
+---
+import { FollowingDevice } from "@/components/common/following-device"
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import { PatchBay } from "./patch-bay"
+import SpecPlate from "./spec-plate.astro"
+
+// Layer 3 · Local Intelligence: "Patch Bay: Borrow a Brain" (plan §5 L3).
+---
+
+<LayerSection n={3}>
+  <FollowingDevice slot="aside" client:visible={NEAR} />
+  <PatchBay
+    client:visible={NEAR}
+    caption="Borrowing goes over the local mesh or Wi-Fi to a hub nearby, never over a long-range radio relay."
+  />
+  <SpecPlate />
+</LayerSection>

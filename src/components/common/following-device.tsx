@@ -1,5 +1,3 @@
-"use client"
-
 import { useDevice } from "@/lib/device-store"
 import { deviceById } from "@/lib/devices"
 import { cn } from "@/lib/utils"

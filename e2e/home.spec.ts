@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { INSTALL_COMMANDS, SITE_VERSION } from "../src/lib/site"
-import { expect, nextFrame, openHome, scrollThrough, statusLine, test } from "./fixtures"
+import { expect, expectNavHydrated, live, nextFrame, openHome, scrollThrough, statusLine, test } from "./fixtures"
 
 // Smoke test of the home page (plan §2–§7) on a phone (375 px) and a desktop
 // (1280 px). Runs against the production build: `pnpm build && pnpm e2e`.
@@ -14,6 +14,7 @@ const output = (page: Page): Locator => terminal(page).locator("div:has(> form)"
 
 /** Type one command into the finale terminal and press Enter. */
 async function run(page: Page, command: string): Promise<void> {
+  await live(page.locator("section#terminal"))
   const input = terminal(page).getByRole("textbox", { name: "Command" })
   await input.fill(command)
   await input.press("Enter")
@@ -176,6 +177,40 @@ test.describe("navigation", () => {
   })
 })
 
+test.describe("a slow or failed load of the header overlays", () => {
+  /** Hold the overlay's code back: INSTALL at lg and up, MENU below. */
+  const CODE = /\/_astro\/nav-(install-popover|menu-sheet)\.[^/]+\.js(\?|$)/
+  const trigger = (page: Page): Locator => page.locator("header button[data-overlay]").filter({ visible: true })
+
+  test("a press before the code has arrived opens the overlay as soon as it does", async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route(CODE, async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto("/")
+    await trigger(page).click()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    release()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expectNavHydrated(page)
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(trigger(page)).toBeFocused()
+  })
+
+  test("INSTALL goes to the hero's install box when the popover cannot load", async ({ page, isMobile, consoleProblems }) => {
+    test.skip(isMobile, "below lg INSTALL is a plain link")
+    await page.route(CODE, (route) => route.abort())
+    await page.goto("/")
+    await trigger(page).click()
+    await expect(page).toHaveURL(/#install$/, { timeout: 15_000 })
+    // The failed download is the point of this test, not a problem of the page.
+    consoleProblems.length = 0
+  })
+})
+
 test.describe("hero install terminal", () => {
   test("COPY puts the exact command on the clipboard and flips to COPIED", async ({ page, context, baseURL }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL })
@@ -259,11 +294,13 @@ test.describe("follow one device", () => {
   test("?device=old-phone preselects L1 and the following lines on L3, L8 and L9", async ({ page }) => {
     await openHome(page, "/?device=old-phone")
 
+    await live(section(page, 1))
     const chip = section(page, 1).getByRole("radiogroup", { name: "device" }).getByRole("radio", { name: "old phone" })
     await expect(chip).toHaveAttribute("aria-checked", "true")
     await expect(section(page, 1).getByText("phone setup over USB-C")).toBeVisible()
 
     for (const n of [3, 8, 9]) {
+      await live(section(page, n))
       const line = section(page, n).locator("p").filter({ hasText: "following:" })
       await expect(line, `layer ${n}`).toHaveText(/^following: old phone\b/)
     }
@@ -276,6 +313,7 @@ test.describe("follow one device", () => {
 test.describe("interactive sections: one key interaction each", () => {
   test("L0 drawers: opening DEVICES deals its cards", async ({ page }) => {
     await openHome(page)
+    await live(section(page, 0))
     const tray = page.locator("#layer-0-tray")
     await expect(tray).toContainText("Drawer · PROJECTS")
 
@@ -286,7 +324,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L1 device chips: radio relay retypes the log and follows page-wide", async ({ page }) => {
     await openHome(page)
-    const l1 = section(page, 1)
+    const l1 = await live(section(page, 1))
     await expect(l1.getByRole("list", { name: "Layers the laptop runs" })).toHaveCount(1)
 
     await l1.getByRole("radio", { name: "radio relay" }).click()
@@ -296,6 +334,7 @@ test.describe("interactive sections: one key interaction each", () => {
     await setup.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }))
     await expect(setup).toBeVisible()
     await expect(page).toHaveURL(/[?&]device=radio-relay\b/)
+    await live(section(page, 8))
     await expect(section(page, 8).locator("p").filter({ hasText: "following:" })).toHaveText(
       /^following: radio relay\b/,
     )
@@ -303,7 +342,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L2 identity bench: INSTALL then ANNOUNCE", async ({ page }) => {
     await openHome(page)
-    const l2 = section(page, 2)
+    const l2 = await live(section(page, 2))
     await expect(l2).toContainText("Slot empty, nothing issued yet.")
 
     await l2.getByRole("radio", { name: "1 INSTALL" }).click()
@@ -315,7 +354,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L3 patch bay: the consent switch", async ({ page }) => {
     await openHome(page)
-    const l3 = section(page, 3)
+    const l3 = await live(section(page, 3))
     const consent = l3.getByRole("switch", { name: "let this device use an agent" })
     await expect(consent).toHaveAttribute("aria-checked", "false")
     await expect(l3.getByText("off · you decide")).toBeVisible()
@@ -327,7 +366,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L5 courier receipt: SEND with every link off queues the message", async ({ page }) => {
     await openHome(page)
-    const l5 = section(page, 5)
+    const l5 = await live(section(page, 5))
     await expect(l5.getByText("Press SEND. Turn links on or off at any time.", { exact: true })).toBeVisible()
 
     await l5.getByRole("button", { name: "SEND", exact: true }).click()
@@ -339,7 +378,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L6 seek board: SEEK walks the list and settles", async ({ page }) => {
     await openHome(page)
-    const l6 = section(page, 6)
+    const l6 = await live(section(page, 6))
     const idle = "Set which networks are in range, then press SEEK."
     await expect(statusLine(l6, idle)).toHaveCount(1)
 
@@ -350,7 +389,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L6 thin bridge: asking it to do more is refused", async ({ page }) => {
     await openHome(page)
-    const l6 = section(page, 6)
+    const l6 = await live(section(page, 6))
     // The detail (does / does not) starts open under the bridge band.
     await expect(l6.getByRole("button", { name: /^BRIDGE\s*: what it does and does not do/ })).toHaveAttribute(
       "aria-expanded",
@@ -364,7 +403,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L7 presence map: picking the relay says it cannot be a gateway", async ({ page }) => {
     await openHome(page)
-    const l7 = section(page, 7)
+    const l7 = await live(section(page, 7))
 
     await l7.getByRole("button", { name: /^relay repeats only/ }).click()
     await expect(statusLine(l7, "Relays only repeat. They cannot be gateways.")).toHaveCount(1)
@@ -374,7 +413,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L8 store map: pouring a regional map", async ({ page }) => {
     await openHome(page)
-    const l8 = section(page, 8)
+    const l8 = await live(section(page, 8))
     const idle = "Nothing poured yet. Each button pours one batch into this store."
     await expect(statusLine(l8, idle)).toHaveCount(1)
 
@@ -385,7 +424,7 @@ test.describe("interactive sections: one key interaction each", () => {
 
   test("L9 bench: breaking a layer starts the agent", async ({ page }) => {
     await openHome(page)
-    const l9 = section(page, 9)
+    const l9 = await live(section(page, 9))
     await expect(l9.getByText("watching every layer this device runs · all quiet")).toBeVisible()
 
     await l9.getByRole("button", { name: "MESSAGES STUCK (layer 5)" }).click()

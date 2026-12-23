@@ -1,5 +1,3 @@
-"use client"
-
 import { ChipGroup, type ChipOption } from "@/components/common/chip-group"
 import { setDevice, useDevice } from "@/lib/device-store"
 import { DEVICES, type DeviceId } from "@/lib/devices"

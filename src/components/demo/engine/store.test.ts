@@ -81,7 +81,7 @@ describe("store: url router", () => {
     store.stop()
   })
 
-  it("ignores a Back that leaves /demo (Next keeps the page mounted through that popstate)", () => {
+  it("ignores an address that is no longer /demo", () => {
     const w = fakeWindow("#/devices")
     vi.stubGlobal("window", w.win)
     const store = createDemoStore(DEMO_WORLD, { router: "url", driver: null })

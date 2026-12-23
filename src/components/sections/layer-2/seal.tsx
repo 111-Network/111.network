@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import { SEAL_WORD, type SealState } from "./model"
 
-// No hooks and no "use client": the card's static seal renders on the server
+// No hooks: the card's static seal is rendered at build time
 // (card-fields.tsx), the peer's changing reading on the client (identity-bench.tsx).
 
 // Three shapes that stay apart at 16 px, not only by their word:

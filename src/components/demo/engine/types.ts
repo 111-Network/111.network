@@ -1,4 +1,4 @@
-// Shared engine types (plan §6.5 "Store"). Plain TS: no React, no Next, safe in vitest (node).
+// Shared engine types (plan §6.5 "Store"). Plain TS: no React, safe in vitest (node).
 //
 // The demo state is split into SLICES (engine/slices/*.ts) so parallel view work never edits the
 // same file. This module holds the vocabulary every slice shares: ids, causes, the reducer

@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useReducer, useRef, type MouseEvent } from "react"
 import { LiveLine } from "@/components/common/live-line"
 import { useInViewPlay } from "@/hooks/use-in-view-play"

@@ -1,6 +1,5 @@
-/** Canonical site origin, no trailing slash (env override for previews). */
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://111.network"
+/** Canonical site origin, no trailing slash. Previews keep it too, so they never compete with the live site in search. */
+export const SITE_URL = "https://111.network"
 
 /** Brand name as printed in titles and metadata. */
 export const SITE_NAME = "111 Network"
@@ -9,10 +8,12 @@ export const SITE_TAGLINE = "Free, Secure Communication for Everyone"
 /** Hero subtitle and every meta description (plan §3.1, verbatim). */
 export const SITE_DESCRIPTION =
   "A message network that runs on people, not servers. Any device becomes a node, joins the mesh networks that already exist, and a local AI keeps it running. No company. No government. Just you and the world."
+/** Alt text of the share images (public/opengraph-image.png and public/twitter-image.png). */
+export const SHARE_IMAGE_ALT = `${SITE_NAME} — ${SITE_TAGLINE}. A message network that runs on people, not servers.`
 /** GitHub organisation page (W8). */
 export const GITHUB_URL = "https://github.com/111-Network"
 /** Date shown on /terms. */
-export const TERMS_LAST_UPDATED = "2026-10-17"
+export const TERMS_LAST_UPDATED = "2026-12-23"
 
 /** The one version string, rendered everywhere it appears (W9). */
 export const SITE_VERSION = "V.0.0.6 Experimental"
@@ -81,7 +82,7 @@ export const INSTALL_RUN: Readonly<Record<InstallTarget, readonly InstallRunLine
  * Link with `#${ANCHORS.install}`; the element with the id adds `scroll-mt-nav`.
  */
 export const ANCHORS = {
-  /** <main id="main"> in page.tsx (skip link target). */
+  /** <main id="main"> in pages/index.astro (skip link target). */
   main: "main",
   /** The hero install terminal (nav INSTALL on mobile, footer, CTA band). */
   install: "install",

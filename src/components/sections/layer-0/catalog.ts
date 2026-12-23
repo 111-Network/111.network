@@ -16,7 +16,7 @@
 // Honest sample: most cards are candidate, a few testing, exactly one proven
 // card (labelled "example"); concepts carry no grade. Evidence is never stored
 // per card: model.ts derives it from the grade, so a check appears only where
-// the grade earned it. Plain data, no React: safe in Server Components.
+// the grade earned it. Plain data, no React.
 
 /** Drawer ids, in cabinet order (= the knowledge folders). */
 export const DRAWER_IDS = ["projects", "devices", "recipes", "protocols", "models", "concepts"] as const

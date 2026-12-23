@@ -1,0 +1,29 @@
+---
+import { Panel } from "@/components/common/panel"
+import { SHARED_LOG_CAPTION, SHARED_LOG_GLYPH, SHARED_LOG_LINE } from "./copy"
+
+// The optional shared log: one caption and a tiny static glyph.
+// The box-drawing bar is shown, but read aloud as "and".
+const [left, right] = SHARED_LOG_LINE.split("│")
+---
+
+<Panel as="figure" className="flex h-full flex-col p-4 md:p-6">
+  <h3 class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Shared log</h3>
+  <div
+    role="img"
+    aria-label="Two nodes, A and B, hold the same entries in the same order."
+    class="mt-4 self-start border border-border px-4 py-3"
+  >
+    {/* Tight leading, as DESIGN.md sets for ASCII art: the │ column and the ┼ arm join row to row. */}
+    <pre aria-hidden="true" class="font-mono text-sm leading-none text-foreground">{SHARED_LOG_GLYPH}</pre>
+  </div>
+  <figcaption class="mt-4 space-y-2 font-mono text-xs leading-relaxed">
+    <span class="block text-foreground">
+      {left}
+      <span aria-hidden="true">│</span>
+      <span class="sr-only">and</span>
+      {right}
+    </span>
+    <span class="block text-muted-foreground">{SHARED_LOG_CAPTION}</span>
+  </figcaption>
+</Panel>

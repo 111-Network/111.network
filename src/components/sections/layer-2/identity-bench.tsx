@@ -1,5 +1,3 @@
-"use client"
-
 import { useId, useReducer, type ReactNode } from "react"
 import { ChipGroup, type ChipOption } from "@/components/common/chip-group"
 import { LiveLine } from "@/components/common/live-line"
@@ -45,8 +43,8 @@ const SMALL_BUTTON = cn(
 
 /** Props of IdentityBench. */
 export interface IdentityBenchProps {
-  /** The card's static printed fields (a Server Component). */
-  cardFields: ReactNode
+  /** The card's static printed fields (card-fields.astro, the `card-fields` slot). */
+  cardFields?: ReactNode
 }
 
 /**

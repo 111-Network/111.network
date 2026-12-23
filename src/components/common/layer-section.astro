@@ -1,0 +1,51 @@
+---
+import LayerFooter from "@/components/common/layer-footer.astro"
+import LayerHeader, { type LayerHeaderVariant } from "@/components/common/layer-header.astro"
+import { getLayer, layerTitleId, type LayerNumber } from "@/lib/layers"
+import { cn } from "@/lib/utils"
+
+/**
+ * One home-page layer: <section id="layer-N" aria-labelledby="layer-N-title">
+ * with nav-safe scroll margin, the DESIGN.md container + section padding, then
+ * header, body and the demo footer.
+ *
+ * The body goes in the default slot; render the four layer specs in it
+ * (getLayer(n).specs). The `aside` and `right` slots go to LayerHeader.
+ */
+export interface Props {
+  n: LayerNumber
+  /**
+   * How the heading is drawn: "default" | "inverted" (L7 band) | "stamp" (L6
+   * box) use LayerHeader; "custom" draws NO heading, and the body renders
+   * <LayerTitle n> exactly once, so the id stays unique.
+   */
+  variant?: LayerHeaderVariant | "custom"
+  /** Classes for the header (restyle it to keep the section's genre). */
+  headerClass?: string
+  /** Classes for the <section> (full-bleed band). */
+  class?: string
+  /** Render the "see it in the dashboard" footer link. Default true; L4 has its own bold CTA. */
+  footer?: boolean
+}
+
+const { n, variant = "default", headerClass, class: className, footer = true } = Astro.props
+---
+
+<section
+  id={getLayer(n).id}
+  aria-labelledby={layerTitleId(n)}
+  class={cn("relative scroll-mt-nav border-b border-border", className)}
+>
+  <div class="mx-auto max-w-7xl px-4 py-20 lg:px-8 lg:py-32">
+    {
+      variant !== "custom" && (
+        <LayerHeader n={n} variant={variant} class={headerClass} right={Astro.slots.has("right")} aside={Astro.slots.has("aside")}>
+          <slot name="right" slot="right" />
+          <slot name="aside" slot="aside" />
+        </LayerHeader>
+      )
+    }
+    <slot />
+    {footer && <LayerFooter n={n} />}
+  </div>
+</section>

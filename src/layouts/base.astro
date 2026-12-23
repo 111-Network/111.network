@@ -1,0 +1,109 @@
+---
+import CookieBanner from "@/components/cookie-banner.astro"
+import JsonLd from "@/components/seo/json-ld.astro"
+import geistMono from "@/assets/fonts/GeistMono-Variable.woff2?url"
+import geistPixelLine from "@/assets/fonts/GeistPixel-Line.woff2?url"
+import silkscreen400 from "@/assets/fonts/Silkscreen-400-latin.woff2?url"
+import silkscreen700 from "@/assets/fonts/Silkscreen-700-latin.woff2?url"
+import { DEMO_PATH, SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site"
+import "@/styles/globals.css"
+
+/** The document around every page: head, fonts, structured data and the cookie notice. */
+export interface Props {
+  /** Page title without the site name, e.g. "Terms of Service". Left out on the home page. */
+  title?: string
+  description?: string
+  /** Address of the page from the site root ("/terms"); "" for the home page. */
+  path?: string
+  /** Search engines may list this page. Default true. */
+  index?: boolean
+  /** Show the floating cookie notice. Default true; /demo places its own in the page. */
+  cookieNotice?: boolean
+}
+
+const { title, description = SITE_DESCRIPTION, path = "", index = true, cookieNotice = true } = Astro.props
+const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — ${SITE_TAGLINE}`
+const url = `${SITE_URL}${path}`
+
+const FONTS = [silkscreen700, silkscreen400, geistMono, geistPixelLine]
+const FAVICON_SIZES = ["16x16", "32x32", "48x48"]
+/** Browsers that know speculation rules fetch the next page once a link to it is hovered or pressed. */
+const PREFETCH = {
+  prefetch: [{ where: { href_matches: ["/", DEMO_PATH, "/terms"].filter((to) => to !== (path || "/")) }, eagerness: "moderate" }],
+}
+const KEYWORDS = [
+  "mesh network",
+  "peer-to-peer messaging",
+  "decentralized communication",
+  "end-to-end encryption",
+  "offline messaging",
+  "offline mesh",
+  "radio mesh",
+  "self-healing network",
+  "local AI",
+  "111 network",
+  "private messaging",
+  "open source communication",
+]
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {FONTS.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="" />)}
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="application-name" content={SITE_NAME} />
+    <link rel="author" href={SITE_URL} />
+    <meta name="author" content={SITE_NAME} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="keywords" content={KEYWORDS.join(",")} />
+    <meta name="creator" content={SITE_NAME} />
+    <meta name="publisher" content={SITE_NAME} />
+    {
+      index ? (
+        <>
+          <meta name="robots" content="index, follow" />
+          <meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1" />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <meta name="category" content="technology" />
+    <link rel="canonical" href={url} />
+    <meta name="format-detection" content="telephone=no, address=no, email=no" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={`${SITE_URL}/opengraph-image.png`} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={SHARE_IMAGE_ALT} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE_URL}/twitter-image.png`} />
+    <meta name="twitter:image:alt" content={SHARE_IMAGE_ALT} />
+    <meta name="twitter:image:type" content="image/png" />
+    <meta name="twitter:image:width" content="1200" />
+    <meta name="twitter:image:height" content="600" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon" />
+    {FAVICON_SIZES.map((size) => <link rel="icon" href={`/favicon-${size}.png`} sizes={size} type="image/png" />)}
+    <script type="speculationrules" is:inline set:html={JSON.stringify(PREFETCH)} />
+    <slot name="head" />
+  </head>
+  <body class="font-mono antialiased">
+    <slot />
+    {cookieNotice && <CookieBanner />}
+    <JsonLd />
+  </body>
+</html>

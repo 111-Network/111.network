@@ -1,23 +1,18 @@
 #!/usr/bin/env node
 /**
- * Copy check (docs/REDESIGN-PLAN.md §7 "Copy check"). Runs after `next build`
- * inside the `build` script, so a Vercel deploy fails on a leak.
+ * Copy check (docs/REDESIGN-PLAN.md §7 "Copy check"). Runs after `astro build`
+ * inside the `build` script, so a deploy fails on a leak.
  *
  * Both lists run over the same inputs:
- *  - built output: the visible text of every prerendered page in
- *    .next/server/app/**\/*.html (or, on a host that builds with an adapter,
- *    .next/server/route-cache/APP_*\/<hash>/$/**\/*.html; see next-output.mjs)
- *    (text nodes + aria-label / alt / title /
- *    content / placeholder / value values; <script> and <style> bodies are
- *    dropped because the RSC payload duplicates the text, JSON-LD is kept),
- *    every text-like prerendered route body (.next/server/app/**\/*.body:
- *    llms.txt, manifest, robots, sitemap), the text files in public/ and
- *    src/app/**\/*.alt.txt;
+ *  - built output: the visible text of every page in dist/**\/*.html (text
+ *    nodes + aria-label / alt / title / content / placeholder / value values;
+ *    <script> and <style> bodies are dropped, JSON-LD is kept) and every text
+ *    file in dist/ (llms.txt, manifest, robots, sitemap, security.txt);
  *  - source: the string literals, template text and JSX text of
- *    src/**\/*.{ts,tsx} (TypeScript parser; import/export specifiers and
+ *    src/**\/*.{ts,tsx,astro} (TypeScript parser; import/export specifiers and
  *    *.test.* files are skipped). Source matters because most interactive copy
  *    (typed logs, terminal output, popovers, per-device states) is client-only
- *    and never reaches the prerendered HTML.
+ *    and never reaches the built HTML.
  *
  *  1. `text` list (case-insensitive, whole word): words the final logic rejects.
  *  2. `names` list (case-sensitive, plus the ALL-CAPS spelling): tech-stack
@@ -36,14 +31,13 @@
  * Phase agents never edit copy-denylist.json: the orchestrator deletes the
  * entries the report lists as no longer needed, once per phase.
  *
- * Usage: node scripts/check-copy.mjs [--src-only] [--next-dir <dir>] [--config <file>]
+ * Usage: node scripts/check-copy.mjs [--src-only] [--dist <dir>] [--config <file>]
  * Exit:  0 clean · 1 copy errors · 2 missing build output or bad config
  */
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import ts from "typescript"
-import { listPrerendered, prerenderRoots } from "./next-output.mjs"
 import { readSiteConstants } from "./site-constants.mjs"
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url))
@@ -155,7 +149,7 @@ function covered(spans, hit) {
  * Does a route / file id match an allowOn or legacy pattern?
  * "*" matches everything; "**" any characters; "*" inside a pattern any
  * characters except "/"; anything else is an exact id ("/terms",
- * "src/app/terms/page.tsx").
+ * "src/pages/terms.astro").
  */
 export function matchesId(pattern, id) {
   if (pattern === "*") return true
@@ -220,9 +214,9 @@ export function decodeEntities(s) {
 }
 
 /**
- * The text a visitor (or a search engine) can read on a prerendered page:
+ * The text a visitor (or a search engine) can read on a built page:
  * text nodes plus the TEXT_ATTRS values, entity-decoded, whitespace-collapsed.
- * <script> bodies are dropped (the RSC payload repeats the page text) except
+ * <script> bodies are dropped except
  * application/ld+json, which search engines show. <style> bodies are dropped.
  */
 export function htmlToText(html) {
@@ -245,7 +239,7 @@ export function htmlToText(html) {
     .join(SEGMENT_BREAK)
 }
 
-/** ".next/server/app/terms.html" → "/terms"; "index.html" → "/". */
+/** "terms.html" → "/terms"; "index.html" → "/" (path relative to dist/). */
 export function routeFromHtmlPath(relPath) {
   const noExt = relPath.split(path.sep).join("/").replace(/\.html$/, "")
   const route = `/${noExt}`.replace(/\/index$/, "")
@@ -263,6 +257,40 @@ function scriptKind(id) {
 
 function parse(id, code) {
   return ts.createSourceFile(id, code, ts.ScriptTarget.Latest, true, scriptKind(id))
+}
+
+const blank = (s) => s.replace(/[^\n]/g, " ")
+
+/**
+ * The parts of a source file TypeScript can parse, each with everything else
+ * blanked out so line numbers stay true. A .ts/.tsx file is one part; an
+ * .astro file is its frontmatter, its template (JSX, wrapped in a fragment)
+ * and the body of each <script>. An .astro file that does not parse this way
+ * is an error, so no text can slip past the check unread.
+ */
+export function parseParts(id, code) {
+  if (!id.endsWith(".astro")) return [parse(id, code)]
+  const frontmatter = /^\s*---\n([\s\S]*?)\n---/.exec(code)
+  const split = frontmatter ? frontmatter[0].length : 0
+  const parts = []
+  if (frontmatter) parts.push(code.slice(0, split).replace(/^(\s*)---/, "$1   ").replace(/---$/, "   "))
+  let template = blank(code.slice(0, split)) + code.slice(split)
+  template = template.replace(/<!--[\s\S]*?-->|<!doctype[^>]*>|<style\b[^>]*>[\s\S]*?<\/style>/gi, blank)
+  template = template.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g, (_, open, body, close, at) => {
+    parts.push(blank(template.slice(0, at) + open) + body)
+    return blank(open + body + close)
+  })
+  parts.push(`<>${template}</>`)
+  return parts.map((part) => {
+    const sf = parse(`${id}.tsx`, part)
+    const [problem] = sf.parseDiagnostics
+    if (problem) {
+      const { line } = sf.getLineAndCharacterOfPosition(problem.start)
+      const message = ts.flattenDiagnosticMessageText(problem.messageText, " ")
+      throw Object.assign(new Error(`cannot read ${id}:${line + 1}: ${message}`), { exitCode: 2 })
+    }
+    return sf
+  })
 }
 
 function isImportCall(node) {
@@ -288,7 +316,10 @@ export function isModuleSpecifier(node) {
 
 /** String literals, template text and JSX text of one file, as { text, line }. */
 export function extractSourceStrings(id, code) {
-  const sf = parse(id, code)
+  return parseParts(id, code).flatMap(stringsOf)
+}
+
+function stringsOf(sf) {
   const out = []
   const push = (node, raw) => {
     const text = normalizeSpace(raw)
@@ -324,7 +355,10 @@ function isTypeOnlyImport(node) {
 
 /** Runtime module specifiers of one file (type-only imports are skipped), as { spec, line }. */
 export function extractImports(id, code) {
-  const sf = parse(id, code)
+  return parseParts(id, code).flatMap(importsOf)
+}
+
+function importsOf(sf) {
   const out = []
   const lineOf = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
   const visit = (node) => {
@@ -359,7 +393,7 @@ export function resolveLocal(fromId, spec, files) {
 }
 
 /**
- * /demo import denylist. Walks every file under config.dirs and the local
+ * /demo import denylist. Walks every file under config.dirs (folders or single files) and the local
  * modules it pulls in; reports each denied package once per importing file,
  * with the chain from the demo file that reaches it.
  */
@@ -368,12 +402,12 @@ export function checkDemoImports(files, demoConfig) {
   if (!demoConfig) return findings
   const deny = new Set(demoConfig.deny ?? [])
   const dirs = (demoConfig.dirs ?? []).map((d) => d.replace(/\/$/, ""))
-  const roots = [...files.keys()].filter((id) => dirs.some((d) => id.startsWith(`${d}/`))).sort()
+  const roots = [...files.keys()].filter((id) => dirs.some((d) => id === d || id.startsWith(`${d}/`))).sort()
   const reported = new Set()
-  const importsOf = new Map()
+  const cache = new Map()
   const getImports = (id) => {
-    if (!importsOf.has(id)) importsOf.set(id, extractImports(id, files.get(id)))
-    return importsOf.get(id)
+    if (!cache.has(id)) cache.set(id, extractImports(id, files.get(id)))
+    return cache.get(id)
   }
   for (const root of roots) {
     const queue = [[root]]
@@ -445,6 +479,11 @@ function phraseSpans(re, text) {
   return out
 }
 
+/** Source files whose text is read: .ts, .tsx and .astro. */
+export function isScanned(id) {
+  return /\.(?:tsx?|astro)$/.test(id)
+}
+
 export function isTestFile(id) {
   return /\.test\.[cm]?[jt]sx?$/.test(id)
 }
@@ -453,8 +492,8 @@ export function isTestFile(id) {
  * Pure core of the check.
  * @param {object} input
  * @param {object} input.config     parsed copy-denylist.json
- * @param {{id:string,file:string,html:string}[]} [input.pages]   prerendered pages (id = route)
- * @param {{id:string,file:string,text:string}[]} [input.textFiles] llms.txt, manifest, robots, sitemap, alt texts
+ * @param {{id:string,file:string,html:string}[]} [input.pages]   built pages (id = route)
+ * @param {{id:string,file:string,text:string}[]} [input.textFiles] llms.txt, manifest, robots, sitemap
  * @param {Map<string,string>} [input.sources]  repo-relative path → code, for all of src/
  * @param {Record<string,unknown>} [input.constants]  exported literals of src/lib/site.ts (mustContain placeholders)
  * @param {boolean} [input.built]   true when built output was loaded (enables requiredFiles / mustContain)
@@ -471,7 +510,7 @@ export function runCopyCheck({ config, pages = [], textFiles = [], sources = new
   /**
    * Classify the hits of `entries` in one text; `where` is "home" | "src" | "elsewhere".
    * A phrase tolerance applies where its `route` pattern matches the id: a route
-   * ("/", "/llms.txt", "*") or a source path ("src/app/layout.tsx").
+   * ("/", "/llms.txt", "*") or a source path ("src/layouts/base.astro").
    * Legacy source listed in skipSource is skipped whole.
    */
   const scan = (entries, body, { id, file, line, where }) => {
@@ -514,7 +553,7 @@ export function runCopyCheck({ config, pages = [], textFiles = [], sources = new
   // 2. source string literals
   let sourceCount = 0
   for (const [id, code] of [...sources].sort(([a], [b]) => a.localeCompare(b))) {
-    if (!/\.tsx?$/.test(id) || id.endsWith(".d.ts") || isTestFile(id)) continue
+    if (!isScanned(id) || id.endsWith(".d.ts") || isTestFile(id)) continue
     const skip = legacy.skipSource.find((s) => matchesId(s.path, id))
     if (skip) {
       skip.used++
@@ -563,7 +602,7 @@ export function runCopyCheck({ config, pages = [], textFiles = [], sources = new
     const outputs = new Map([...pages.map((p) => [p.id, () => htmlToText(p.html)]), ...textFiles.map((d) => [d.id, () => normalizeSpace(d.text)])])
     for (const id of config.requiredFiles ?? []) {
       if (!outputs.has(id)) {
-        findings.push({ level: "error", list: "required", term: id, match: id, id, file: "build output", snippet: "", why: `${id} must exist (public/ file or a prerendered route; a route handler needs \`export const dynamic = "force-static"\`)` })
+        findings.push({ level: "error", list: "required", term: id, match: id, id, file: "build output", snippet: "", why: `${id} must exist (a file in public/ or a page or endpoint in src/pages/)` })
       }
     }
     for (const rule of config.mustContain ?? []) {
@@ -667,61 +706,26 @@ const rel = (root, file) => path.relative(root, file).split(path.sep).join("/")
 
 const TEXT_EXT = /\.(?:txt|webmanifest|json|xml|md|csv)$/i
 
-/**
- * Is a prerendered route body (".next/server/app/x.body") text? Uses the
- * content-type in its sibling .meta file, else the route's extension.
- */
-export function isTextBody(routeId, meta) {
-  const type = meta?.headers?.["content-type"]
-  if (typeof type === "string") return /^text\/|json|xml|manifest|markdown|csv/i.test(type)
-  return TEXT_EXT.test(routeId)
-}
-
-/** ".next/server/app/llms.txt.body" → "/llms.txt" (path relative to server/app). */
-export function routeFromBodyPath(relPath) {
-  return `/${relPath.split(path.sep).join("/").replace(/\.body$/, "")}`
-}
-
-function readJson(file) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"))
-  } catch {
-    return undefined
-  }
-}
-
-export function loadInputs({ root = ROOT, nextDir = path.join(root, ".next"), srcOnly = false } = {}) {
+export function loadInputs({ root = ROOT, distDir = path.join(root, "dist"), srcOnly = false } = {}) {
   const pages = []
   const textFiles = []
   if (!srcOnly) {
-    if (prerenderRoots(nextDir).length === 0) {
-      throw Object.assign(
-        new Error(`no build output at ${rel(root, path.join(nextDir, "server"))} (neither app/ nor route-cache/); run \`next build\` first (or pass --src-only)`),
-        { exitCode: 2 },
-      )
+    const htmlFiles = walk(distDir, (f) => f.endsWith(".html")).sort()
+    if (htmlFiles.length === 0) {
+      throw Object.assign(new Error(`no build output at ${rel(root, distDir)}/; run \`astro build\` first (or pass --src-only)`), {
+        exitCode: 2,
+      })
     }
-    for (const { rel: relPath, file } of listPrerendered(nextDir, ".html")) {
-      pages.push({ id: routeFromHtmlPath(relPath), file: rel(root, file), html: fs.readFileSync(file, "utf8") })
+    for (const file of htmlFiles) {
+      pages.push({ id: routeFromHtmlPath(path.relative(distDir, file)), file: rel(root, file), html: fs.readFileSync(file, "utf8") })
     }
-    // Prerendered route handlers and metadata routes: llms.txt, manifest, robots, sitemap.
-    for (const { rel: relPath, file } of listPrerendered(nextDir, ".body")) {
-      const id = routeFromBodyPath(relPath)
-      if (isTextBody(id, readJson(file.replace(/\.body$/, ".meta")))) {
-        textFiles.push({ id, file: rel(root, file), text: fs.readFileSync(file, "utf8") })
-      }
+    // Endpoints and copies of public/ files: llms.txt, manifest, robots, sitemap, security.txt.
+    for (const file of walk(distDir, (f) => TEXT_EXT.test(f)).sort()) {
+      textFiles.push({ id: `/${rel(distDir, file)}`, file: rel(root, file), text: fs.readFileSync(file, "utf8") })
     }
-  }
-  // Static text files served from public/ (llms.txt until P1 turns it into a route).
-  const publicDir = path.join(root, "public")
-  for (const file of walk(publicDir, (f) => TEXT_EXT.test(f)).sort()) {
-    textFiles.push({ id: `/${rel(publicDir, file)}`, file: rel(root, file), text: fs.readFileSync(file, "utf8") })
-  }
-  const srcApp = path.join(root, "src", "app")
-  for (const file of walk(srcApp, (f) => f.endsWith(".alt.txt")).sort()) {
-    textFiles.push({ id: `/${rel(srcApp, file)}`, file: rel(root, file), text: fs.readFileSync(file, "utf8") })
   }
   const sources = new Map()
-  for (const file of walk(path.join(root, "src"), (f) => /\.(?:[cm]?[jt]sx?)$/.test(f))) {
+  for (const file of walk(path.join(root, "src"), (f) => /\.(?:[cm]?[jt]sx?|astro)$/.test(f))) {
     sources.set(rel(root, file), fs.readFileSync(file, "utf8"))
   }
   const siteFile = path.join(root, "src", "lib", "site.ts")
@@ -730,12 +734,12 @@ export function loadInputs({ root = ROOT, nextDir = path.join(root, ".next"), sr
 }
 
 function parseArgs(argv) {
-  const args = { srcOnly: false, nextDir: undefined, config: DEFAULT_CONFIG }
+  const args = { srcOnly: false, distDir: undefined, config: DEFAULT_CONFIG }
   for (let i = 0; i < argv.length; i++) {
     const [flag, inline] = argv[i].split("=", 2)
     const value = () => inline ?? argv[++i]
     if (flag === "--src-only") args.srcOnly = true
-    else if (flag === "--next-dir") args.nextDir = path.resolve(value())
+    else if (flag === "--dist") args.distDir = path.resolve(value())
     else if (flag === "--config") args.config = path.resolve(value())
     else throw Object.assign(new Error(`unknown argument ${argv[i]}`), { exitCode: 2 })
   }
@@ -746,7 +750,7 @@ function main() {
   try {
     const args = parseArgs(process.argv.slice(2))
     const config = JSON.parse(fs.readFileSync(args.config, "utf8"))
-    const inputs = loadInputs({ nextDir: args.nextDir, srcOnly: args.srcOnly })
+    const inputs = loadInputs({ distDir: args.distDir, srcOnly: args.srcOnly })
     const result = runCopyCheck({ config, ...inputs })
     const report = formatReport(result)
     const failed = result.findings.some((f) => f.level === "error")

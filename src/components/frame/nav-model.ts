@@ -55,6 +55,9 @@ export function segmentFills(boxes: readonly (SectionBox | null)[], line: number
 /** Tailwind `lg` (64rem): the desktop nav shows from here, the mobile MENU below it. */
 export const DESKTOP_QUERY = "(min-width: 64rem)"
 
+/** Every width below DESKTOP_QUERY. */
+export const MOBILE_QUERY = `not all and ${DESKTOP_QUERY}`
+
 /** Mobile readout, e.g. "L3/9"; "L–/9" when no layer is active. */
 export function readoutShort(active: LayerNumber | null): string {
   return `L${active === null ? "–" : active}/9`

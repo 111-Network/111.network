@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useRef, useState } from "react"
 import { useCopy } from "@/hooks/use-copy"
 import { cn } from "@/lib/utils"

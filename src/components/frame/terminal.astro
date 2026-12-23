@@ -1,0 +1,33 @@
+---
+import { TerminalConsole } from "@/components/frame/terminal-console"
+import { NEAR } from "@/lib/islands"
+import { ANCHORS } from "@/lib/site"
+
+// The finale section #terminal (plan §4.4). Only the terminal window is an island.
+const TITLE_ID = `${ANCHORS.terminal}-title`
+---
+
+<section id={ANCHORS.terminal} aria-labelledby={TITLE_ID} class="scroll-mt-nav">
+  <div class="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+    <div class="mb-8 flex flex-col gap-4">
+      <div class="flex items-center gap-4">
+        <span aria-hidden="true" class="font-mono text-sm text-muted-foreground">
+          {">"}
+        </span>
+        <span aria-hidden="true" class="h-px w-12 bg-border" />
+        <span class="font-mono text-xs uppercase tracking-widest text-muted-foreground">Interactive</span>
+      </div>
+      <h2
+        id={TITLE_ID}
+        class="font-pixel-line text-3xl font-bold tracking-tight text-foreground md:text-5xl"
+      >
+        Terminal
+      </h2>
+      <p class="max-w-prose font-mono text-sm leading-relaxed text-muted-foreground">
+        Walk the ten layers from the keyboard. Type a command and press Enter.
+      </p>
+    </div>
+
+    <TerminalConsole client:visible={NEAR} />
+  </div>
+</section>

@@ -1,8 +1,9 @@
 import { createElement } from "react"
 import { renderToString } from "react-dom/server"
-import { describe, expect, it } from "vitest"
-import { Hero } from "@/components/frame/hero"
+import { beforeAll, describe, expect, it } from "vitest"
+import Hero from "@/components/frame/hero.astro"
 import { InstallTerminal } from "@/components/frame/install-terminal"
+import { renderAstro } from "@/lib/render-astro"
 import {
   ANCHORS,
   GITHUB_URL,
@@ -25,7 +26,10 @@ const esc = (s: string) =>
 const count = (haystack: string, needle: string) => haystack.split(needle).length - 1
 
 describe("Hero server render", () => {
-  const html = renderToString(createElement(Hero))
+  let html = ""
+  beforeAll(async () => {
+    html = await renderAstro(Hero)
+  })
 
   it("has exactly one #install, and it carries the nav scroll margin", () => {
     expect(count(html, `id="${ANCHORS.install}"`)).toBe(1)

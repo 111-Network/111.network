@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useId, useReducer, useRef, useState } from "react"
 import { LiveLine } from "@/components/common/live-line"
 import { SimulationChip } from "@/components/common/simulation-chip"

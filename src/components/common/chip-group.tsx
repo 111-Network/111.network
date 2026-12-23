@@ -1,5 +1,3 @@
-"use client"
-
 import * as RadioGroup from "@radix-ui/react-radio-group"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"

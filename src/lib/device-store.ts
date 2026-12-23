@@ -5,9 +5,9 @@ import { DEFAULT_DEVICE, isDeviceId, type DeviceId } from "@/lib/devices"
 // Page-level "follow one device" store (plan §2). One choice, shared by the
 // L1 chips, L3, L8, L9 and the terminal, mirrored to `?device=<id>`.
 //
-// CLIENT COMPONENTS ONLY: this module imports useSyncExternalStore, which a
-// Server Component may not import (next build fails). In a Server Component
-// or plain TS module import the URL helpers from "@/lib/device-param".
+// Every island imports this one module, so they all share its state without a
+// common React tree. Code that must stay React-free imports the URL helpers
+// from "@/lib/device-param".
 
 export { DEVICE_PARAM, buildDeviceUrl, parseDeviceParam } from "@/lib/device-param"
 
@@ -27,7 +27,7 @@ function emit() {
   for (const listener of listeners) listener()
 }
 
-/** Adopt the URL's device if it differs (back/forward, or a page mounted after a client-side navigation). */
+/** Adopt the URL's device if it differs (back/forward). */
 function syncFromUrl() {
   const next = readUrl()
   if (next !== current) {
@@ -43,9 +43,7 @@ export function subscribeDevice(listener: () => void): () => void {
   listeners.add(listener)
   if (first) {
     window.addEventListener("popstate", syncFromUrl)
-    // The first subscriber mounts with the page: re-read ?device= in case a
-    // client-side navigation (e.g. a Link to /?device=gpu-pc) changed it while
-    // nothing was listening.
+    // Re-read ?device= in case it changed while nothing was listening.
     syncFromUrl()
   }
   return () => {

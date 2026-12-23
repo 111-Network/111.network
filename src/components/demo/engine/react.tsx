@@ -1,5 +1,3 @@
-"use client"
-
 // React bindings of the demo store (plan §6.5). CLIENT ONLY. The store itself is plain TS
 // (engine/store.ts); this file wires it to useSyncExternalStore, starts and stops it with the
 // provider, restores mode and rail from localStorage after mount (never in render or a useState
@@ -47,7 +45,7 @@ export function useDemoStoreInstance(world: World, options?: DemoStoreOptions): 
 
 /**
  * Provides `store` to the shell and runs its lifecycle: start() after mount, stop() on unmount.
- * Render it from a client component (the store prop is not serialisable).
+ * Render it inside an island (the store prop is not serialisable).
  */
 export function DemoStoreProvider({ store, children }: { store: DemoStore; children: ReactNode }) {
   useEffect(() => {

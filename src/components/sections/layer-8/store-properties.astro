@@ -1,0 +1,23 @@
+---
+import { Panel } from "@/components/common/panel"
+import { getLayer } from "@/lib/layers"
+
+// The four layer specs, as a disk's properties sheet with dotted leaders.
+const { specs } = getLayer(8)
+---
+
+<Panel className="flex h-full flex-col p-4 md:col-span-2 md:p-6 lg:col-span-1">
+  <h3 class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Store properties</h3>
+  <dl class="mt-4 space-y-4">
+    {specs.map((spec) => (
+      <div class="flex items-baseline gap-2 font-mono text-xs">
+        {/* The dotted leader lives inside the dt: a dl group may hold only dt and dd. */}
+        <dt class="flex min-w-0 flex-1 items-baseline gap-2 text-muted-foreground">
+          <span class="shrink-0">{spec.label}</span>
+          <span aria-hidden="true" class="min-w-4 flex-1 border-b border-dotted border-border" />
+        </dt>
+        <dd class="max-w-[65%] text-right text-foreground">{spec.value}</dd>
+      </div>
+    ))}
+  </dl>
+</Panel>

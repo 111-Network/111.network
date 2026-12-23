@@ -1,0 +1,22 @@
+---
+import { getLayer } from "@/lib/layers"
+import { Screws, Tape } from "./rack"
+
+// The four layer specs as a screwed-on rack label plate.
+const { specs } = getLayer(3)
+---
+
+<div class="relative mt-6 border border-border bg-card px-8 py-6 shadow-panel">
+  <Screws />
+  <h3 class="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Specifications</h3>
+  <dl class="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+    {specs.map((spec) => (
+      <div class="flex flex-col items-start gap-2">
+        <dt>
+          <Tape>{spec.label}</Tape>
+        </dt>
+        <dd class="font-mono text-sm font-bold text-foreground">{spec.value}</dd>
+      </div>
+    ))}
+  </dl>
+</div>
