@@ -1,0 +1,41 @@
+---
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import BlueprintGrid from "./blueprint-grid.astro"
+import { SeekBoard } from "./seek-board"
+import StampTitle from "./stamp-title.astro"
+import { ThinBridge } from "./thin-bridge"
+import TitleBlock from "./title-block.astro"
+
+// Layer 6 · Transport & Bridge (plan §5 L6): blueprint schematic + exploded
+// cross-section, with two islands: Priority Seek Board + Thin Bridge.
+---
+
+<LayerSection n={6} variant="stamp" class="overflow-x-clip">
+  <p
+    slot="aside"
+    class="max-w-3xl border-l border-foreground pl-3 font-mono text-xs leading-relaxed text-muted-foreground"
+  >
+    {"Works with existing mesh networks and stacks like Meshtastic, MeshCore and Reticulum (examples; the real list lives in the Knowledge Layer)"}
+  </p>
+
+  <div class="relative border border-border p-4 md:p-6 lg:p-8">
+    <BlueprintGrid />
+    <div class="relative">
+      <StampTitle
+        title="Priority Seek Board"
+        caption="Set which networks are in range, then press SEEK. The node walks its short preferred list from the top and joins the first network it hears. With none in range, messages wait on the device."
+      />
+      <SeekBoard client:visible={NEAR} />
+      <TitleBlock />
+    </div>
+  </div>
+
+  <div class="mt-16 lg:mt-24">
+    <StampTitle
+      title="Thin Bridge"
+      caption="Radio and Wi-Fi cannot hear each other, so a thin bridge sits between them. Press a network to drop a sealed packet through: at the bridge only its outer wrapper changes, and the payload is never opened."
+    />
+    <ThinBridge client:visible={NEAR} />
+  </div>
+</LayerSection>

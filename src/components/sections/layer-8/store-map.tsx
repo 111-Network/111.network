@@ -1,5 +1,3 @@
-"use client"
-
 import { Fragment, useEffect, useId, useReducer, useRef } from "react"
 import { LiveLine } from "@/components/common/live-line"
 import { Panel } from "@/components/common/panel"

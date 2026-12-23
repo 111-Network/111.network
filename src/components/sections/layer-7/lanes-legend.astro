@@ -1,0 +1,13 @@
+---
+import { cn } from "@/lib/utils"
+import { LANE_CELL_CLASS, LANE_LEGEND } from "./styles"
+---
+
+<div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-border px-4 py-2">
+  {LANE_LEGEND.map(({ cell, label }) => (
+    <span class="flex items-center gap-1.5">
+      <span aria-hidden="true" class={cn("h-2.5 w-4", LANE_CELL_CLASS[cell])} />
+      <span class="font-mono text-[10px] text-muted-foreground">{label}</span>
+    </span>
+  ))}
+</div>

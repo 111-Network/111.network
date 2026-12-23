@@ -1,0 +1,63 @@
+---
+import GitHubMark from "@/components/common/github-mark.astro"
+import { NavInstallPopover } from "@/components/frame/nav-install-popover"
+import { DESKTOP_QUERY } from "@/components/frame/nav-model"
+import { FOCUS, FOCUS_ON_WHITE } from "@/components/frame/nav-styles"
+import { ANCHORS, GITHUB_URL } from "@/lib/site"
+import { cn } from "@/lib/utils"
+import { SHELL_COPY } from "./shell/copy"
+
+// The /demo site bar (plan §6.2): logo -> home, INSTALL, the GitHub org. It is
+// outside the dashboard shell, so it may use viewport breakpoints. INSTALL
+// reuses the home nav's install popover (the same install terminal as the
+// hero, an island that loads at lg and up only); below lg it is a link to the
+// hero's install box.
+const copy = SHELL_COPY.site
+---
+
+<header class="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4 lg:px-8">
+  <a
+    href="/"
+    aria-label={copy.logoLabel}
+    class={cn("flex min-h-11 shrink-0 items-center gap-2 font-mono text-sm text-foreground transition-opacity duration-200 hover:opacity-70", FOCUS)}
+  >
+    <span aria-hidden="true" class="text-muted-foreground">
+      {">"}
+    </span>
+    <span class="font-pixel tracking-wider">{copy.logo}</span>
+  </a>
+
+  <nav aria-label="Site" class="ml-auto flex items-center gap-2">
+    {/* lg and up: the popover (its trigger keeps the home nav's exact look). */}
+    <span class="hidden lg:contents">
+      <NavInstallPopover client:media={DESKTOP_QUERY} />
+    </span>
+    {/* Below lg: the hero's install box on the home page. */}
+    <a
+      href={`/#${ANCHORS.install}`}
+      class={cn(
+        "inline-flex min-h-11 items-center border border-foreground bg-foreground px-2.5 font-mono text-[10px] tracking-widest text-background transition-colors duration-200 hover:bg-transparent hover:text-foreground lg:hidden",
+        FOCUS,
+        FOCUS_ON_WHITE,
+      )}
+    >
+      {copy.install}
+    </a>
+    <a
+      href={GITHUB_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={copy.github}
+      class={cn(
+        "inline-flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors duration-200 hover:bg-foreground hover:text-background lg:h-8 lg:w-8",
+        FOCUS,
+      )}
+    >
+      <GitHubMark />
+    </a>
+  </nav>
+</header>
+
+<script>
+  import "@/scripts/early-press"
+</script>

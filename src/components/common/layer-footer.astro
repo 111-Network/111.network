@@ -1,0 +1,28 @@
+---
+import { getLayer, type LayerNumber } from "@/lib/layers"
+import { DEMO_READY } from "@/lib/site"
+
+/** "see it in the dashboard ->" deep link for layer `n`; renders nothing until DEMO_READY (plan §4.2). */
+export interface Props {
+  n: LayerNumber
+}
+
+const layer = getLayer(Astro.props.n)
+---
+
+{
+  DEMO_READY && (
+    <div class="mt-12 flex justify-end">
+      <a
+        href={layer.demoHref}
+        class="group inline-flex min-h-11 items-center gap-2 font-mono text-xs text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none"
+      >
+        see it in the dashboard
+        <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">
+          {"->"}
+        </span>
+        <span class="sr-only">: {layer.title}</span>
+      </a>
+    </div>
+  )
+}

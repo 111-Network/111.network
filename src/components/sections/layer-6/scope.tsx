@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useRef, useState } from "react"
 import { useInViewPlay } from "@/hooks/use-in-view-play"
 import { createRng } from "@/lib/prng"

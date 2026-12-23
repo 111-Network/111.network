@@ -1,0 +1,23 @@
+---
+import { FollowingDevice } from "@/components/common/following-device"
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import { HubShelf } from "./hub-shelf"
+import SharedLog from "./shared-log.astro"
+import { StoreMap } from "./store-map"
+import StoreProperties from "./store-properties.astro"
+
+// Layer 8 · Storage & Shared State: "Store Map" (plan §5 L8, disk-usage /
+// defrag genre). The store map and the hub shelf are islands that follow the
+// page-level device; the shared log and the store properties are static.
+---
+
+<LayerSection n={8}>
+  <FollowingDevice slot="aside" client:visible={NEAR} />
+  <StoreMap client:visible={NEAR} />
+  <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <HubShelf client:visible={NEAR} />
+    <SharedLog />
+    <StoreProperties />
+  </div>
+</LayerSection>

@@ -1,22 +1,16 @@
-"use client"
-
 import * as Dialog from "@radix-ui/react-dialog"
-import Link from "next/link"
-import { useEffect, useRef } from "react"
+import { useRef } from "react"
+import { useOverlay } from "@/hooks/use-overlay"
 import { LAYERS } from "@/lib/layers"
 import { scrollToAnchor } from "@/lib/scroll"
 import { ANCHORS, DEMO_PATH, DEMO_READY, GITHUB_URL } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { AnchorLink } from "./nav-anchor-link"
-import { isNavOverlayOpen, setNavOverlayOpen, takeNavFocusHandoff, useNavOverlayOpen } from "./nav-overlay-store"
 import { useActiveLayer } from "./nav-spy"
 import { FOCUS, FOCUS_ON_WHITE, MENU_TRIGGER_CLASS } from "./nav-styles"
 
 const LINK =
   "flex min-h-11 items-center justify-between border border-border px-3 font-mono text-xs tracking-widest text-muted-foreground transition-colors duration-200 hover:border-foreground hover:text-foreground"
-
-const onOpenChange = (next: boolean) => setNavOverlayOpen("menu", next)
-const close = () => setNavOverlayOpen("menu", false)
 
 /**
  * Mobile MENU (plan §4.1): a full-height, focus-trapped sheet with a 2×5 grid
@@ -24,23 +18,12 @@ const close = () => setNavOverlayOpen("menu", false)
  * the sheet first; the scroll happens when the sheet is gone (in
  * onCloseAutoFocus, after the scroll lock is released), and focus lands on
  * the chosen section instead of returning to MENU.
- *
- * Loaded after hydration by nav-overlays.tsx (never import it statically):
- * the open state lives in nav-overlay-store, so a tap on the placeholder
- * that stood in for MENU opens the sheet as soon as it mounts, and crossing
- * the lg breakpoint closes it.
  */
-export function NavMenuSheet({ className }: { className?: string }) {
-  const open = useNavOverlayOpen("menu")
-  const triggerRef = useRef<HTMLButtonElement>(null)
+export function NavMenuSheet() {
+  const { open, setOpen, triggerRef } = useOverlay()
   const pendingRef = useRef<string | null>(null)
   const active = useActiveLayer()
-
-  // Take over keyboard focus from the placeholder this button replaced, unless
-  // the sheet opened straight away (then the sheet has the focus).
-  useEffect(() => {
-    if (takeNavFocusHandoff("menu") && !isNavOverlayOpen("menu")) triggerRef.current?.focus()
-  }, [])
+  const close = () => setOpen(false)
 
   const go = (to: string) => {
     pendingRef.current = to
@@ -55,9 +38,8 @@ export function NavMenuSheet({ className }: { className?: string }) {
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      {/* data-hydrated: the real trigger has replaced the server placeholder (e2e waits on it). */}
-      <Dialog.Trigger ref={triggerRef} data-hydrated="" className={cn(MENU_TRIGGER_CLASS, className)}>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger ref={triggerRef} data-overlay="menu" className={MENU_TRIGGER_CLASS}>
         MENU
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -124,10 +106,10 @@ export function NavMenuSheet({ className }: { className?: string }) {
             <ul className="flex flex-col gap-2">
               {DEMO_READY ? (
                 <li>
-                  <Link href={DEMO_PATH} onClick={close} className={cn(LINK, FOCUS)}>
+                  <a href={DEMO_PATH} onClick={close} className={cn(LINK, FOCUS)}>
                     DEMO
                     <span aria-hidden="true">{"->"}</span>
-                  </Link>
+                  </a>
                 </li>
               ) : null}
               <li>

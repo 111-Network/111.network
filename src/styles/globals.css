@@ -1,0 +1,275 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * Fonts, all self-hosted (src/assets/fonts). The base layout preloads the four
+ * faces every page paints with; the latin-ext files load only when a page uses
+ * one of their characters. No size-adjusted fallback faces: the mono stack
+ * falls back to the system's own monospace.
+ *
+ * Geist Mono is the full variable face (box drawing U+2500–257F and blocks
+ * U+2580–259F, but NOT ■ □ ▪ ▸ ◐ ✓: see DESIGN.md "Glyphs"). Only the Line face
+ * of Geist Pixel is used.
+ */
+@font-face {
+  font-family: 'GeistMono';
+  src: url('../assets/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: 'geistPixelLine';
+  src: url('../assets/fonts/GeistPixel-Line.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/Silkscreen-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/Silkscreen-400-latin.woff2') format('woff2');
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/Silkscreen-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/Silkscreen-700-latin.woff2') format('woff2');
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-geist-mono: 'GeistMono', ui-monospace, SFMono-Regular, 'Roboto Mono', Menlo, Monaco,
+    'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace;
+  --font-geist-pixel-line: 'geistPixelLine', ui-monospace, SFMono-Regular, 'Roboto Mono', Menlo, Monaco,
+    'Liberation Mono', 'DejaVu Sans Mono', 'Courier New', monospace;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0a0a0a;
+  --card-foreground: #ffffff;
+  --popover: #0a0a0a;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #ffffff;
+  --muted: #1a1a1a;
+  --muted-foreground: #a0a0a0;
+  --accent: #1a1a1a;
+  --accent-foreground: #ffffff;
+  --destructive: #ff3333;
+  --destructive-foreground: #ffffff;
+  --border: #262626;
+  --input: #262626;
+  --ring: #ffffff;
+  --radius: 0rem;
+}
+
+@theme inline {
+  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  /* Full-glyph Geist Mono (the @font-face above). */
+  --font-mono: var(--font-geist-mono, ui-monospace), monospace;
+  --font-pixel: 'Silkscreen', var(--font-geist-mono, ui-monospace), monospace;
+  --font-pixel-line: var(--font-geist-pixel-line);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Tokens added in P0 (plan §7). Plain @theme, so they also exist as CSS variables. */
+@theme {
+  /* Status dots ONLY (DESIGN.md D15): never on text, borders, fills or charts. */
+  --color-status-live: #22c55e;
+  --color-status-unset: #a0a0a0;
+  --color-status-error: #ff3333;
+
+  /*
+   * Signal orange (DESIGN.md "Signal orange"): an ask-only accent. Use it ONLY where the owner
+   * explicitly asked for it; the list of places is in DESIGN.md. Black text on it (6.5:1).
+   */
+  --color-signal: #ff5500;
+
+  /* The one layered panel shadow (DESIGN.md §5): `shadow-panel`. */
+  --shadow-panel:
+    rgba(14, 63, 126, 0.04) 0px 0px 0px 1px, rgba(42, 51, 69, 0.04) 0px 1px 1px -0.5px,
+    rgba(42, 51, 70, 0.04) 0px 3px 3px -1.5px, rgba(42, 51, 70, 0.04) 0px 6px 6px -3px,
+    rgba(14, 63, 126, 0.04) 0px 12px 12px -6px, rgba(14, 63, 126, 0.04) 0px 24px 24px -12px;
+
+  /* Fixed-nav height: `h-nav`, `top-nav`, `scroll-mt-nav`, `pt-nav`. */
+  --spacing-nav: 4rem;
+
+  /* One-shot 300 ms shake (L2 tamper). Re-trigger by remounting (change the element's key). */
+  --animate-glitch-once: glitch 300ms linear 1;
+  /* W9 badge: holds idle 2 s, inverted 2 s, forever. Put it on a `border` element. */
+  --animate-invert: invert 4s steps(1, end) infinite;
+  /* One heartbeat ring (L7): scale + fade, once. Re-trigger by remounting. */
+  --animate-ping-once: ping-once 1s cubic-bezier(0, 0, 0.2, 1) 1 forwards;
+  /* Ticker: content duplicated twice, moves -50%. Speed via --marquee-duration. */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+
+  @keyframes invert {
+    0%,
+    100% {
+      border-color: var(--border);
+      background-color: transparent;
+      color: var(--muted-foreground);
+    }
+    50% {
+      border-color: var(--foreground);
+      background-color: var(--foreground);
+      color: var(--background);
+    }
+  }
+
+  @keyframes ping-once {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Pause any CSS animation (e.g. the marquee while offscreen or the tab is hidden). */
+@utility animate-paused {
+  animation-play-state: paused;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* Programmatic focus targets (scrollToAnchor moves focus to a section) draw no outline. */
+  :where([tabindex="-1"]):focus {
+    outline: none;
+  }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+.animate-blink {
+  animation: blink 1s ease-in-out infinite;
+}
+
+.animate-scanline {
+  animation: scanline 8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blink,
+  .animate-scanline,
+  .animate-glitch-once,
+  .animate-marquee {
+    animation: none;
+  }
+  .animate-ping-once {
+    animation: none;
+    opacity: 0;
+  }
+  /* W9 badge: static and inverted under reduced motion. */
+  .animate-invert {
+    animation: none;
+    border-color: var(--foreground);
+    background-color: var(--foreground);
+    color: var(--background);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+::selection {
+  background: #ffffff;
+  color: #000000;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333333;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555555;
+}

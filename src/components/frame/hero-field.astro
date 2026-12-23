@@ -1,0 +1,62 @@
+---
+// The hero's ASCII background field and scanline (plan §2.1 V1).
+//
+// The script writes frames straight into the <pre>. It runs only while the
+// field is on screen and the tab is visible; under reduced motion it draws one
+// static frame. The letters come from the seeded generator (no Math.random),
+// and the HTML holds an empty field, so they never reach it.
+//
+// The scanline's play state is inline on purpose: `.animate-scanline` is an
+// unlayered rule whose `animation` shorthand resets the play state, so the
+// layered `animate-paused` utility can never pause it; an inline style wins.
+---
+
+<div
+  aria-hidden="true"
+  data-hero-scanline
+  class="animate-scanline pointer-events-none absolute inset-0 z-10 h-[2px] w-full bg-foreground/5 motion-reduce:hidden"
+  style="animation-play-state:paused"
+>
+</div>
+<div
+  aria-hidden="true"
+  data-hero-field
+  class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-[0.10]"
+>
+  <pre class="font-mono text-sm leading-[18px] text-foreground lg:text-base lg:leading-[22px]"></pre>
+</div>
+
+<script>
+  import { FIELD_FRAME_MS, fieldFrame } from "@/components/frame/hero-field-frame"
+  import { playInView } from "@/lib/in-view"
+  import { REDUCED_MOTION_QUERY } from "@/lib/motion"
+  import { createRng } from "@/lib/prng"
+
+  const scanline = document.querySelector<HTMLElement>("[data-hero-scanline]")
+  const field = document.querySelector<HTMLElement>("[data-hero-field]")
+  const pre = field?.querySelector("pre")
+
+  if (scanline && field && pre) {
+    const rng = createRng("hero-field")
+    const reduced = window.matchMedia(REDUCED_MOTION_QUERY)
+    let playing = false
+    let timer = 0
+
+    const draw = () => {
+      pre.textContent = fieldFrame(rng)
+    }
+    // A paused field keeps its last frame.
+    const update = () => {
+      window.clearInterval(timer)
+      if (playing && !reduced.matches) timer = window.setInterval(draw, FIELD_FRAME_MS)
+    }
+
+    draw()
+    reduced.addEventListener("change", update)
+    playInView(field, (play) => {
+      playing = play
+      scanline.style.animationPlayState = play ? "running" : "paused"
+      update()
+    })
+  }
+</script>

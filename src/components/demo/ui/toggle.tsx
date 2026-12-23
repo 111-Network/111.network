@@ -1,5 +1,3 @@
-"use client"
-
 import type { ButtonHTMLAttributes, ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { FOCUS_RING_OFFSET } from "./classes"

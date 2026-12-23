@@ -1,5 +1,3 @@
-"use client"
-
 import { deviceFacts } from "@/components/sections/layer-1/model"
 import { useDevice } from "@/lib/device-store"
 

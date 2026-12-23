@@ -1,0 +1,24 @@
+---
+import { SimulationChip } from "@/components/common/simulation-chip"
+import { DashboardTeaser } from "./dashboard-teaser"
+
+// Layer 4's faux browser window (plan §5 L4). The frame is static; the
+// dashboard inside starts once it comes within 400 px of the viewport.
+---
+
+<div class="overflow-hidden border border-border bg-background shadow-panel">
+  <div class="flex items-center gap-3 border-b border-border px-4 py-2">
+    <span aria-hidden="true" class="flex shrink-0 gap-1.5">
+      <span class="h-2 w-2 bg-foreground" />
+      <span class="h-2 w-2 bg-muted-foreground/50" />
+      <span class="h-2 w-2 bg-muted-foreground/30" />
+    </span>
+    <span class="min-w-0 flex-1 truncate border border-border px-3 py-1 font-mono text-[10px] text-muted-foreground">
+      your node · opened in any browser · works with no internet
+    </span>
+    <SimulationChip className="shrink-0" />
+  </div>
+  <div class="h-[30rem] sm:h-[34rem]">
+    <DashboardTeaser client:visible={{ rootMargin: "400px 0px" }} />
+  </div>
+</div>

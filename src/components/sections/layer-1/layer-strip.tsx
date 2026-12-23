@@ -1,5 +1,3 @@
-"use client"
-
 import { stripCells } from "@/components/sections/layer-1/model"
 import { SupportMark } from "@/components/sections/layer-1/support-mark"
 import { useDevice } from "@/lib/device-store"

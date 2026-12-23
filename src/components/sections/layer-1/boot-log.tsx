@@ -1,9 +1,7 @@
-"use client"
-
 import type { MouseEvent } from "react"
 import { LiveLine } from "@/components/common/live-line"
 import { StatusDot } from "@/components/common/status-dot"
-import { useBoot } from "@/components/sections/layer-1/boot-state"
+import { dispatchBoot, useBootState } from "@/components/sections/layer-1/boot-store"
 import {
   PHONE_FINISH,
   PHONE_STATUS,
@@ -50,7 +48,7 @@ function goToInstall(event: MouseEvent<HTMLAnchorElement>) {
  */
 export function BootLog() {
   const device = useDevice()
-  const { state, dispatch } = useBoot()
+  const state = useBootState()
   const [paneRef, inView] = useInViewPlayRef<HTMLDivElement>()
 
   const view = bootView(state, device)
@@ -73,7 +71,7 @@ export function BootLog() {
         right={
           <button
             type="button"
-            onClick={() => dispatch({ type: "run", device })}
+            onClick={() => dispatchBoot({ type: "run", device })}
             className={cn(
               "inline-flex min-h-11 items-center border border-border px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors duration-200 hover:border-foreground hover:text-foreground sm:min-h-7",
               FOCUS,
@@ -95,7 +93,7 @@ export function BootLog() {
           tapsDone={tapsDone}
           count={count}
           cursor={cursor}
-          onTap={() => dispatch({ type: "tap", key })}
+          onTap={() => dispatchBoot({ type: "tap", key })}
         />
       ) : (
         <div key="log" ref={paneRef} className="flex-1 p-4 font-mono text-xs leading-relaxed sm:p-6">

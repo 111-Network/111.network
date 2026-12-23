@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useId, useReducer, useRef, type CSSProperties } from "react"
 import { LiveLine } from "@/components/common/live-line"
 import { useInViewPlay } from "@/hooks/use-in-view-play"

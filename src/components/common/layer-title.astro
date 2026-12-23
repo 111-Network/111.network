@@ -1,0 +1,25 @@
+---
+import { getLayer, layerTitleId, type LayerNumber } from "@/lib/layers"
+import { cn } from "@/lib/utils"
+
+/**
+ * The pixel H2 of layer `n`, carrying the id the section's aria-labelledby
+ * points at. Render it at most once per section: LayerHeader already does, so
+ * use it alone only inside <LayerSection variant="custom">.
+ */
+export interface Props {
+  n: LayerNumber
+  class?: string
+}
+
+const { n, class: className } = Astro.props
+const layer = getLayer(n)
+---
+
+<h2
+  id={layerTitleId(n)}
+  class={cn("mt-2 font-pixel-line text-3xl font-bold tracking-tight text-balance md:text-5xl", className)}
+>
+  <span class="sr-only">Layer {n}: </span>
+  {layer.title}
+</h2>

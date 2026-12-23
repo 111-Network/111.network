@@ -1,0 +1,19 @@
+---
+import type { LucideIcon } from "lucide-react"
+
+/** Inside of a footer link: icon + label + the "->" that appears on hover / keyboard focus. */
+export interface Props {
+  icon: LucideIcon
+}
+
+const { icon: Icon } = Astro.props
+---
+
+<Icon size={14} aria-hidden="true" />
+<span><slot /></span>
+<span
+  aria-hidden="true"
+  class="ml-auto opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+>
+  {"->"}
+</span>

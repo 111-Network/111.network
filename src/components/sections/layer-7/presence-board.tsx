@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useId, useMemo, useReducer, useRef, type ReactNode } from "react"
 import { ChipGroup, type ChipOption } from "@/components/common/chip-group"
 import { LiveLine } from "@/components/common/live-line"
@@ -52,10 +50,10 @@ const PRIMARY_BUTTON = cn(
   FOCUS_OFFSET,
 )
 
-/** Props of PresenceBoard: static, server-rendered parts of the lanes card. */
+/** Props of PresenceBoard: static parts of the lanes card, handed in as the slots `lanes-legend` and `lanes-caption`. */
 export interface PresenceBoardProps {
-  lanesLegend: ReactNode
-  lanesCaption: ReactNode
+  lanesLegend?: ReactNode
+  lanesCaption?: ReactNode
 }
 
 /** Presence Map + Heartbeat Lanes, driven by real buttons and one in-view clock. */

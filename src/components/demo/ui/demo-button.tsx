@@ -7,7 +7,7 @@ export type DemoButtonProps = ButtonProps
 /**
  * A contextual demo action inside the view where it makes sense, never a popup menu (plan §6.3):
  * `<DemoButton onClick={…}>plug in a radio board</DemoButton>` renders `[DEMO] plug in a radio board`.
- * Render it from a client component (it takes a handler).
+ * Render it inside an island (it takes a handler).
  */
 export function DemoButton({ size = "sm", children, ...rest }: DemoButtonProps) {
   return (

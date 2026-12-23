@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useRef, useState, type ButtonHTMLAttributes } from "react"
 import { cn } from "@/lib/utils"
 import { ARROW_CLASS, buttonClasses, showsArrow, type ButtonSize, type ButtonVariant } from "./button-classes"

@@ -1,0 +1,21 @@
+---
+import { getLayer } from "@/lib/layers"
+
+// The four Layer 9 specs as a forge-style sidebar (V6's info pane): label over bold value.
+const { specs } = getLayer(9)
+---
+
+<div>
+  <div class="flex items-center gap-2 border-b border-border pb-2">
+    <span aria-hidden="true" class="h-1.5 w-1.5 shrink-0 bg-foreground" />
+    <p class="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Specifications</p>
+  </div>
+  <dl class="divide-y divide-border">
+    {specs.map((spec) => (
+      <div class="flex flex-col gap-0.5 py-3 font-mono text-xs">
+        <dt class="text-[10px] text-muted-foreground">{spec.label}</dt>
+        <dd class="font-bold text-foreground">{spec.value}</dd>
+      </div>
+    ))}
+  </dl>
+</div>

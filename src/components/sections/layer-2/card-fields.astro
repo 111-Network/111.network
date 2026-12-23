@@ -1,0 +1,47 @@
+---
+import { KeyBars } from "./key-bars"
+import { NODE_KEY } from "./model"
+import { Seal } from "./seal"
+
+// The fixed fields printed on the ID card below the label, then its own seal.
+// Handed to the bench as a slot, which wraps it with the decoding label.
+const DT = "font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+
+const NOT_NEEDED = ["phone", "email", "registry"] as const
+---
+
+<dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-t border-border px-4 py-4 font-mono text-xs">
+  <dt class={DT}>public half</dt>
+  <dd class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <KeyBars keyId={NODE_KEY} label="public half: the node's own key" />
+    <span class="text-[10px] text-muted-foreground">shared with peers</span>
+  </dd>
+
+  <dt class={DT}>private half</dt>
+  <dd class="flex items-center gap-3">
+    <span aria-hidden="true" class="h-4 min-w-8 max-w-28 flex-1 bg-foreground" />
+    <span class="shrink-0 text-[10px] font-bold uppercase tracking-widest">stays here</span>
+  </dd>
+
+  <dt class={DT}>issued by</dt>
+  <dd class="font-bold">nobody</dd>
+
+  {NOT_NEEDED.map((field) => (
+    <>
+      <dt class={DT}>
+        <s class="decoration-foreground">{field}</s>
+      </dt>
+      <dd class="text-muted-foreground">not needed</dd>
+    </>
+  ))}
+
+  <dt class={DT}>backup</dt>
+  <dd>optional · works without one</dd>
+</dl>
+
+{/* The card's own seal, fixed. The peer's changing reading of it
+    (VOUCHED / BROKEN / WRONG KEY) lives on the copy it hears. */}
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-4 py-3">
+  <Seal state="vouched" word="sealed" />
+  <span class="font-mono text-[10px] text-muted-foreground">by its own key</span>
+</div>

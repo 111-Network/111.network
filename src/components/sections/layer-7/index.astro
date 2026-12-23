@@ -1,0 +1,47 @@
+---
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import { getLayer } from "@/lib/layers"
+import HeartbeatTag from "./heartbeat-tag.astro"
+import LanesLegend from "./lanes-legend.astro"
+import { PresenceBoard } from "./presence-board"
+
+// Layer 7 · Relay & Presence: "Presence Map" + "Heartbeat Lanes" (plan §5 L7,
+// V4 + V9 lanes). V4's inverted header band labelled HEARTBEAT; the map and
+// the lanes sit on dark cards so their status dots stay legible. Only the
+// board is an island.
+//
+// headerClass: below 640 px the right slot's wrapper (last div of the title
+// row) is hidden so its flex gap does not narrow the title; from 640 px the
+// aside wrapper (the header's last div) is hidden instead, so it adds no space.
+const layer = getLayer(7)
+---
+
+<LayerSection
+  n={7}
+  variant="inverted"
+  headerClass="mb-4 md:mb-4 max-sm:[&>div:first-child>div:last-child]:hidden sm:[&>div:last-child]:hidden"
+>
+  <HeartbeatTag slot="right" class="hidden sm:inline-flex" />
+  <HeartbeatTag slot="aside" class="inline-flex sm:hidden" />
+  <PresenceBoard client:visible={NEAR}>
+    <LanesLegend slot="lanes-legend" />
+    <p
+      slot="lanes-caption"
+      class="border-t border-border px-4 py-3 font-mono text-[10px] leading-relaxed text-muted-foreground"
+    >
+      One lane per node, beat by beat, following the map. A lone tick is a heartbeat. Bursts are a gateway that gets
+      online sometimes, solid is one that is always online, and an empty lane is a node out of range.
+    </p>
+  </PresenceBoard>
+  <dl class="mt-4 flex flex-wrap gap-3">
+    {layer.specs.map((spec) => (
+      <div
+        class="flex flex-wrap items-baseline gap-x-2 gap-y-1 border border-border bg-card px-4 py-2 font-mono text-xs shadow-panel"
+      >
+        <dt class="text-muted-foreground">{spec.label}</dt>
+        <dd class="font-bold text-foreground">{spec.value}</dd>
+      </div>
+    ))}
+  </dl>
+</LayerSection>

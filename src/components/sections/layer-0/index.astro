@@ -1,0 +1,26 @@
+---
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import { ArchiveDrawers } from "./archive-drawers"
+import { CARDS, DRAWERS } from "./catalog"
+import GradeLegend from "./grade-legend.astro"
+import SpecsCard from "./specs-card.astro"
+
+// Layer 0 · Knowledge: "Archive Drawers" (plan §5 L0), a card-catalog cabinet.
+// Only the cabinet, its tray and the note are an island; the legend and the
+// specs card are static and handed to it as a slot.
+---
+
+<LayerSection n={0}>
+  <ArchiveDrawers
+    client:visible={NEAR}
+    drawers={DRAWERS}
+    cards={CARDS}
+    caption="Hubs keep the whole cabinet. Light devices borrow cards from a nearby one."
+  >
+    <Fragment slot="aside">
+      <GradeLegend />
+      <SpecsCard />
+    </Fragment>
+  </ArchiveDrawers>
+</LayerSection>

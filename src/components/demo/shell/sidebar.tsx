@@ -262,9 +262,9 @@ export function Sidebar({ ids, layout, drawerActive, onClose, onNavigate }: Side
   }
 
   // Escape closes the open drawer wherever focus is (real Sidebar: a document listener), also when
-  // focus sits on the page body or on the /demo site bar. It listens on the WINDOW: Next's React
-  // root is the document itself, so a listener there would run beside React's and a confirm's
-  // stopPropagation would not reach it; on the window it runs after React has handled the key. An
+  // focus sits on the page body or on the /demo site bar. It listens on the WINDOW, so it runs
+  // after React has handled the key wherever React's root sits, and a confirm's stopPropagation
+  // reaches it. An
   // open confirm's Escape stops first; a key something else already handled is left alone.
   useEffect(() => {
     const win = panelRef.current?.ownerDocument.defaultView

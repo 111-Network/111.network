@@ -1,5 +1,5 @@
 // React-free motion helpers, for event handlers and plain TS modules.
-// The hook form lives in "@/hooks/use-reduced-motion" (client components only).
+// The hook form lives in "@/hooks/use-reduced-motion" (React islands only).
 
 /** The media query behind every reduced-motion decision. */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)"

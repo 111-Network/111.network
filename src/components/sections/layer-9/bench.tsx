@@ -1,5 +1,3 @@
-"use client"
-
 import { useEffect, useReducer, useRef, type ReactNode } from "react"
 import { LiveLine } from "@/components/common/live-line"
 import { useInViewPlay } from "@/hooks/use-in-view-play"
@@ -27,7 +25,7 @@ type VisitorAction = Exclude<HealAction, { type: "tick" }>
 /** Props of HealBench. */
 export interface HealBenchProps {
   /** The four layer specs, server-rendered, shown as the pull request's sidebar. */
-  specs: ReactNode
+  specs?: ReactNode
 }
 
 /**

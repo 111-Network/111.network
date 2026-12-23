@@ -1,0 +1,22 @@
+---
+import LayerSection from "@/components/common/layer-section.astro"
+import { NEAR } from "@/lib/islands"
+import CardFields from "./card-fields.astro"
+import CardReverse from "./card-reverse.astro"
+import FinePrint from "./fine-print.astro"
+import { IdentityBench } from "./identity-bench"
+
+// Layer 2 · Identity: "Issued By Nobody", a printed ID card and a peer that checks its seal.
+---
+
+<LayerSection n={2}>
+  <IdentityBench client:visible={NEAR}>
+    <CardFields slot="card-fields" />
+  </IdentityBench>
+  {/* grid-cols-1 (minmax(0, 1fr)) and min-w-0: the nowrap read strip must clip
+      inside its panel, never widen the track past a phone's viewport. */}
+  <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+    <CardReverse />
+    <FinePrint />
+  </div>
+</LayerSection>

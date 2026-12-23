@@ -1,7 +1,7 @@
 import { DEFAULT_DEVICE, isDeviceId, type DeviceId } from "@/lib/devices"
 
-// React-free `?device=` helpers: safe in Server Components, route handlers,
-// plain TS modules and tests. The client store lives in device-store.ts.
+// React-free `?device=` helpers: safe in .astro files, plain TS
+// modules and tests. The client store lives in device-store.ts.
 
 /** Query-string key that carries the followed device. */
 export const DEVICE_PARAM = "device"

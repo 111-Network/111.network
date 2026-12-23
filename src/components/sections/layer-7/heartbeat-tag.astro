@@ -1,0 +1,20 @@
+---
+import { cn } from "@/lib/utils"
+
+// The band label. From 640 px it sits right of the title (V4); on phones it
+// moves under the description, so the title column keeps its width.
+export interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<span
+  class={cn(
+    "w-fit border border-background/40 px-2 py-1 font-mono text-[10px] tracking-widest text-background/70",
+    className,
+  )}
+>
+  HEARTBEAT
+</span>

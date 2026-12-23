@@ -1,0 +1,26 @@
+---
+import Base from "@/layouts/base.astro"
+
+// The page for unknown addresses. It keeps the plain look it always had: the
+// system font, and black or white by the visitor's own colour scheme.
+---
+
+<Base index={false}>
+  <style is:inline slot="head">
+    body { margin: 0; color: #000; background: #fff; }
+    .not-found { display: flex; height: 100vh; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"; }
+    .not-found h1 { display: inline-block; margin: 0 20px 0 0; padding: 0 23px 0 0; border-right: 1px solid rgba(0, 0, 0, 0.3);
+      font-size: 24px; font-weight: 500; line-height: 49px; vertical-align: top; }
+    .not-found h2 { margin: 0; font-size: 14px; font-weight: 400; line-height: 49px; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #fff; background: #000; }
+      .not-found h1 { border-right-color: rgba(255, 255, 255, 0.3); }
+    }
+  </style>
+  <div class="not-found">
+    <div>
+      <h1>404</h1><div style="display: inline-block"><h2>This page could not be found.</h2></div>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,50 @@
+---
+import CookieBanner from "@/components/cookie-banner.astro"
+import { FRAME_STRIP } from "@/components/demo/copy/core"
+import { DemoApp } from "@/components/demo/demo-app"
+import { SHELL_COPY } from "@/components/demo/shell/copy"
+import { DEMO_MAIN_ID } from "@/components/demo/shell/frame-ids"
+import SiteBar from "@/components/demo/site-bar.astro"
+import Base from "@/layouts/base.astro"
+import { DEMO_PATH } from "@/lib/site"
+
+// /demo (plan §6.2): the site bar and the one DEMO strip, static, then the
+// dashboard as one island. The page is exactly the viewport tall and never
+// scrolls; the dashboard's main area is the scroll container. Nothing here is
+// fixed: the cookie notice is a row below the strip, so it pushes the
+// dashboard down instead of covering it.
+//
+// The skip control is a button, not an <a href="#id">: on /demo the hash IS
+// the route (the url router would read "#demo-main" as an unknown view), so
+// the script moves focus instead. It only shows while focused.
+---
+
+<Base title={SHELL_COPY.pageTitle} description={SHELL_COPY.pageDescription} path={DEMO_PATH} cookieNotice={false}>
+  <div class="relative flex h-dvh flex-col overflow-hidden bg-background">
+    <button
+      type="button"
+      data-skip-to={DEMO_MAIN_ID}
+      class="sr-only bg-foreground font-mono text-xs text-background focus-visible:not-sr-only focus-visible:absolute focus-visible:start-2 focus-visible:top-2 focus-visible:z-[70] focus-visible:px-3 focus-visible:py-2 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+    >
+      {SHELL_COPY.skip}
+    </button>
+    <SiteBar />
+    <p
+      class="shrink-0 border-b border-border px-4 py-1 font-mono text-[10px] leading-4 tracking-widest text-muted-foreground lg:px-8"
+    >
+      {FRAME_STRIP}
+    </p>
+    <CookieBanner inFlow />
+    <noscript>
+      <p class="shrink-0 border-b border-border px-4 py-2 font-mono text-xs text-foreground lg:px-8">{SHELL_COPY.noscript}</p>
+    </noscript>
+    <DemoApp client:load />
+  </div>
+</Base>
+
+<script>
+  document.querySelector<HTMLElement>("[data-skip-to]")?.addEventListener("click", (event) => {
+    const id = (event.currentTarget as HTMLElement).dataset.skipTo
+    if (id) document.getElementById(id)?.focus()
+  })
+</script>

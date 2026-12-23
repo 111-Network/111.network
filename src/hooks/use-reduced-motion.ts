@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react"
 import { REDUCED_MOTION_QUERY, prefersReducedMotion } from "@/lib/motion"
 
-// CLIENT COMPONENTS ONLY (imports useSyncExternalStore). The non-hook
+// For React islands (it uses useSyncExternalStore). The non-hook
 // prefersReducedMotion() also lives, React-free, in "@/lib/motion".
 
 export { prefersReducedMotion } from "@/lib/motion"

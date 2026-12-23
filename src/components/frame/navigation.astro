@@ -1,0 +1,101 @@
+---
+import GitHubMark from "@/components/common/github-mark.astro"
+import { ANCHORS, DEMO_PATH, DEMO_READY, GITHUB_URL } from "@/lib/site"
+import { cn } from "@/lib/utils"
+import NavDepthStrip from "./nav-depth-strip.astro"
+import { NavInstallPopover } from "./nav-install-popover"
+import { NavMenuSheet } from "./nav-menu-sheet"
+import { DESKTOP_QUERY, MOBILE_QUERY } from "./nav-model"
+import { NavRail, NavShortReadout } from "./nav-rail"
+import { FOCUS, FOCUS_ON_WHITE } from "./nav-styles"
+
+// The site header (plan §4.1). Static, with small islands: the layer rail and
+// the mobile readout (one shared scroll-spy), the INSTALL popover and the
+// mobile MENU sheet. Each island loads only on the layout that shows it.
+// Sticky, with the backdrop blur DESIGN.md allows on the nav only.
+//
+// - Desktop (lg+): logo · layer buttons 0…9 (every label from 1280 px; below that the active one only) · DEMO · TERMINAL · INSTALL · GitHub.
+// - Mobile: logo · "L3/9" · INSTALL (to #install) · MENU.
+const TEXT_LINK =
+  "inline-flex h-8 items-center px-3 font-mono text-xs text-muted-foreground transition-colors duration-200 hover:bg-foreground hover:text-background"
+---
+
+<header class="sticky top-0 z-50 h-nav bg-background/80 backdrop-blur-md">
+  {/* The padding is set under focus: on purpose: `not-sr-only` resets padding to 0,
+    and only the focus: variants are emitted after it (Tailwind 4 sorts them later). */}
+  <a
+    href={`#${ANCHORS.main}`}
+    class="sr-only bg-foreground font-mono text-xs text-background focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:px-3 focus:py-2 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+  >
+    Skip to content
+  </a>
+
+  <div class="mx-auto flex h-full max-w-7xl items-center gap-3 px-4 lg:gap-4 lg:px-8 min-[80rem]:max-w-none min-[80rem]:px-6 min-[96rem]:max-w-[96rem] min-[96rem]:px-8">
+    <a
+      href="/"
+      data-top
+      aria-label="111.network, back to top"
+      class={cn(
+        "flex min-h-11 shrink-0 items-center gap-2 font-mono text-sm text-foreground transition-opacity duration-200 hover:opacity-70",
+        FOCUS,
+      )}
+    >
+      <span aria-hidden="true" class="text-muted-foreground">
+        {">"}
+      </span>
+      <span class="font-pixel tracking-wider">111.network</span>
+    </a>
+
+    {/* Desktop */}
+    <nav aria-label="Site" class="hidden min-w-0 flex-1 items-center gap-4 lg:flex">
+      <NavRail client:media={DESKTOP_QUERY} />
+      <div class="ml-auto flex shrink-0 items-center gap-2">
+        {DEMO_READY && (
+          <a href={DEMO_PATH} class={cn(TEXT_LINK, FOCUS)}>
+            DEMO
+          </a>
+        )}
+        <a href={`#${ANCHORS.terminal}`} data-anchor class={cn(TEXT_LINK, FOCUS)}>
+          TERMINAL
+        </a>
+        <NavInstallPopover client:media={DESKTOP_QUERY} />
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="111 Network on GitHub"
+          class={cn(
+            "inline-flex h-8 w-8 items-center justify-center text-muted-foreground transition-colors duration-200 hover:bg-foreground hover:text-background",
+            FOCUS,
+          )}
+        >
+          <GitHubMark />
+        </a>
+      </div>
+    </nav>
+
+    {/* Mobile */}
+    <nav aria-label="Site" class="ml-auto flex items-center gap-2 lg:hidden">
+      <NavShortReadout client:media={MOBILE_QUERY} className="hidden min-[360px]:inline" />
+      <a
+        href={`#${ANCHORS.install}`}
+        data-anchor
+        class={cn(
+          "inline-flex min-h-11 items-center border border-foreground bg-foreground px-2.5 font-mono text-[10px] tracking-widest text-background transition-colors duration-200 hover:bg-transparent hover:text-foreground",
+          FOCUS,
+          FOCUS_ON_WHITE,
+        )}
+      >
+        INSTALL
+      </a>
+      <NavMenuSheet client:media={MOBILE_QUERY} />
+    </nav>
+  </div>
+
+  <NavDepthStrip />
+</header>
+
+<script>
+  import "@/scripts/anchor-links"
+  import "@/scripts/early-press"
+</script>

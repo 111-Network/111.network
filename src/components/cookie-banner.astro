@@ -1,0 +1,111 @@
+---
+import CloseIcon from "@/components/common/close-icon.astro"
+
+/**
+ * The cookie notice. It lives in a <template>, so a page never paints it by
+ * accident: the script inserts it only when no choice is stored, and removes
+ * it once one is made (here or in another tab).
+ *
+ * - default: a floating box, bottom left;
+ * - inFlow (/demo, plan §6.5): the dashboard fills the viewport, so a floating
+ *   box would cover it. There the notice is a row in the page's own layout: the
+ *   dashboard shrinks while it is open and gets the space back afterwards.
+ */
+export interface Props {
+  inFlow?: boolean
+}
+
+const { inFlow = false } = Astro.props
+const DISMISS =
+  "flex h-11 w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none"
+const ACCEPT =
+  "min-h-11 border border-border px-4 font-mono text-xs text-muted-foreground transition-all duration-200 hover:border-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none"
+const LINK =
+  "underline underline-offset-2 transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:outline-none"
+---
+
+<template data-cookie-banner>
+  {
+    inFlow ? (
+      <div
+        role="region"
+        aria-label="Cookie consent"
+        class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-4 py-1 lg:px-8"
+      >
+        <div class="min-w-0 flex-1">
+          <p class="font-mono text-xs leading-relaxed text-muted-foreground">
+            We use <span class="text-foreground">strictly necessary cookies</span> to operate this website.{" "}
+            <a href="/terms" class={LINK}>Terms</a>
+          </p>
+        </div>
+        <div class="flex shrink-0 items-center gap-1">
+          <button type="button" data-consent="accepted" class={ACCEPT}>Accept</button>
+          <button type="button" data-consent="dismissed" aria-label="Dismiss cookie banner" class={DISMISS}>
+            <CloseIcon />
+          </button>
+        </div>
+      </div>
+    ) : (
+      <div
+        role="dialog"
+        aria-label="Cookie consent"
+        class="fixed bottom-4 left-4 z-50 max-w-sm border border-border bg-background p-4 animate-in fade-in slide-in-from-bottom-4 duration-250 ease-out motion-reduce:animate-none"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <p class="font-mono text-xs leading-relaxed text-muted-foreground">
+            We use <span class="text-foreground">strictly necessary cookies</span> to operate this website.{" "}
+            <a href="/terms" class={LINK}>Terms</a>
+          </p>
+          <button
+            type="button"
+            data-consent="dismissed"
+            aria-label="Dismiss cookie banner"
+            class={`${DISMISS} -mt-3 -mr-3`}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <button type="button" data-consent="accepted" class={ACCEPT}>Accept</button>
+        </div>
+      </div>
+    )
+  }
+</template>
+
+<script>
+  const CONSENT_KEY = "111-cookie-consent"
+  const template = document.querySelector<HTMLTemplateElement>("template[data-cookie-banner]")
+
+  /** A choice is stored. Unreadable storage (private mode, blocked site data) counts as "no choice yet". */
+  function hasChoice(): boolean {
+    try {
+      return Boolean(localStorage.getItem(CONSENT_KEY))
+    } catch {
+      return false
+    }
+  }
+
+  if (template && !hasChoice()) {
+    const banner = template.content.firstElementChild?.cloneNode(true) as HTMLElement
+    const onStorage = () => {
+      if (hasChoice()) close()
+    }
+    const close = () => {
+      banner.remove()
+      window.removeEventListener("storage", onStorage)
+    }
+    banner.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLElement>("[data-consent]")
+      if (!button) return
+      try {
+        localStorage.setItem(CONSENT_KEY, button.dataset.consent ?? "dismissed")
+      } catch {
+        // Storage not available: the notice still closes for this page view.
+      }
+      close()
+    })
+    window.addEventListener("storage", onStorage)
+    template.after(banner)
+  }
+</script>

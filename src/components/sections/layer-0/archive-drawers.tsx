@@ -1,5 +1,3 @@
-"use client"
-
 import { useReducer, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { ChipGroup, type ChipOption } from "@/components/common/chip-group"

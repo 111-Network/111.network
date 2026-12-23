@@ -1,39 +1,22 @@
-"use client"
-
 import * as Popover from "@radix-ui/react-popover"
-import { useEffect, useRef } from "react"
+import { useOverlay } from "@/hooks/use-overlay"
 import { SITE_VERSION } from "@/lib/site"
 import { cn } from "@/lib/utils"
 import { InstallTerminal } from "./install-terminal"
-import { isNavOverlayOpen, setNavOverlayOpen, takeNavFocusHandoff, useNavOverlayOpen } from "./nav-overlay-store"
 import { FOCUS, INSTALL_TRIGGER_CLASS } from "./nav-styles"
-
-const onOpenChange = (next: boolean) => setNavOverlayOpen("install", next)
 
 /**
  * The desktop INSTALL button (inverted) and its popover holding the same
  * install terminal as the hero (plan §4.1). Focus moves into the popover on
  * open; Escape or an outside click closes it and focus returns to the button.
  * Zero radius, like everything else.
- *
- * Loaded after hydration by nav-overlays.tsx (never import it statically):
- * the open state lives in nav-overlay-store, so a click on the placeholder
- * that stood in for this button opens the popover as soon as it mounts.
  */
-export function NavInstallPopover({ className }: { className?: string }) {
-  const open = useNavOverlayOpen("install")
-  const triggerRef = useRef<HTMLButtonElement>(null)
-
-  // Take over keyboard focus from the placeholder this button replaced, unless
-  // the popover opened straight away (then its content has the focus).
-  useEffect(() => {
-    if (takeNavFocusHandoff("install") && !isNavOverlayOpen("install")) triggerRef.current?.focus()
-  }, [])
+export function NavInstallPopover() {
+  const { open, setOpen, triggerRef } = useOverlay()
 
   return (
-    <Popover.Root open={open} onOpenChange={onOpenChange}>
-      {/* data-hydrated: the real trigger has replaced the server placeholder (e2e waits on it). */}
-      <Popover.Trigger ref={triggerRef} data-hydrated="" className={cn(INSTALL_TRIGGER_CLASS, className)}>
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger ref={triggerRef} data-overlay="install" className={INSTALL_TRIGGER_CLASS}>
         INSTALL
       </Popover.Trigger>
       <Popover.Portal>

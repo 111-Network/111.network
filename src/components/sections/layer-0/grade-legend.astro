@@ -1,0 +1,23 @@
+---
+import { GRADES } from "./catalog"
+import { GradeSquare } from "./grade-mark"
+import { GRADE_NOTES } from "./model"
+
+// The three grades, in grayscale CSS squares (never status dots).
+---
+
+<div class="border border-border p-4 font-mono">
+  <p class="text-[10px] uppercase tracking-widest text-muted-foreground">Grades</p>
+  <ul class="mt-3 flex flex-col gap-3">
+    {GRADES.map((grade) => (
+      <li class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+        <GradeSquare grade={grade} className="mt-0.5 text-foreground" />
+        <span class="min-w-0">
+          <span class="block text-[10px] uppercase tracking-widest text-foreground">{grade}</span>
+          <span class="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{GRADE_NOTES[grade]}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+  <p class="mt-4 border-t border-border pt-3 text-[11px] text-muted-foreground">Concepts carry no grade.</p>
+</div>

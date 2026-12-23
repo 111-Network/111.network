@@ -1,0 +1,79 @@
+---
+import { TICKER_DURATION_S, TICKER_ITEMS, TICKER_LABEL, TICKER_SEPARATOR } from "./ticker-items"
+
+// Frame ticker under the hero (plan §4.3, §2.1 V2). A CSS marquee of two
+// identical lists side by side (the track moves -50%, so they loop
+// seamlessly). It runs only while the strip is on screen and the tab is
+// visible, stops while hovered, and the visitor can pause it with the PAUSE
+// button (WCAG 2.2.2). Under reduced motion the marquee is hidden and a static
+// wrapped list shows instead (pure CSS, so nothing flashes).
+---
+
+<div class="flex border-y border-border">
+  <div data-ticker class="flex min-h-11 min-w-0 flex-1 items-stretch motion-reduce:hidden sm:min-h-0">
+    <div class="group flex min-w-0 flex-1 items-center overflow-hidden py-3">
+      <div
+        data-ticker-track
+        class="animate-paused flex w-max animate-marquee group-hover:animate-paused"
+        style={{ animationDuration: `${TICKER_DURATION_S}s` }}
+      >
+        {[false, true].map((duplicate) => (
+          <ul
+            aria-label={duplicate ? undefined : TICKER_LABEL}
+            aria-hidden={duplicate ? "true" : undefined}
+            class="flex shrink-0 items-center"
+          >
+            {TICKER_ITEMS.map((item) => (
+              <li class="flex shrink-0 items-center whitespace-nowrap font-mono text-xs text-muted-foreground">
+                {item}
+                <span aria-hidden="true" class="px-8 text-border">{TICKER_SEPARATOR}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+    <button
+      type="button"
+      class="min-w-11 shrink-0 border-l border-border bg-background px-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-inset focus-visible:outline-none"
+    >
+      <span data-ticker-action>Pause</span><span class="sr-only"> the ticker</span>
+    </button>
+  </div>
+
+  <ul
+    aria-label={TICKER_LABEL}
+    class="mx-auto hidden max-w-7xl flex-wrap items-center justify-center gap-y-2 px-4 py-3 motion-reduce:flex lg:px-8"
+  >
+    {TICKER_ITEMS.map((item, i) => (
+      <li class="flex items-center font-mono text-xs text-muted-foreground">
+        {item}
+        {i < TICKER_ITEMS.length - 1 && <span aria-hidden="true" class="px-3 text-border">{TICKER_SEPARATOR}</span>}
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { playInView } from "@/lib/in-view"
+
+  const ticker = document.querySelector<HTMLElement>("[data-ticker]")
+  const track = ticker?.querySelector("[data-ticker-track]")
+  const action = ticker?.querySelector("[data-ticker-action]")
+
+  if (ticker && track && action) {
+    let inView = false
+    let paused = false
+    const update = () => track.classList.toggle("animate-paused", !inView || paused)
+
+    playInView(ticker, (play) => {
+      inView = play
+      update()
+    })
+    ticker.querySelector("button")?.addEventListener("click", () => {
+      paused = !paused
+      action.textContent = paused ? "Play" : "Pause"
+      update()
+    })
+  }
+</script>

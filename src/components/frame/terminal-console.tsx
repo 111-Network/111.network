@@ -1,6 +1,3 @@
-"use client"
-
-import Link from "next/link"
 import {
   memo,
   useEffect,
@@ -59,7 +56,7 @@ const WINDOW_FOCUS =
  */
 const LINK_HIT_AREA = "relative max-sm:after:absolute max-sm:after:inset-x-0 max-sm:after:-inset-y-3.5"
 
-/** One output link: in-page hashes scroll (reduced-motion aware), routes use Link, the rest open a new tab. */
+/** One output link: in-page hashes scroll (reduced-motion aware), routes open here, the rest open a new tab. */
 function LineLink({ href, label, children }: { href: string; label?: string; children: string }) {
   const className = cn(
     "text-foreground underline underline-offset-4 hover:bg-foreground hover:text-background",
@@ -79,9 +76,9 @@ function LineLink({ href, label, children }: { href: string; label?: string; chi
   }
   if (href.startsWith("/")) {
     return (
-      <Link href={href} aria-label={label} className={className}>
+      <a href={href} aria-label={label} className={className}>
         {children}
-      </Link>
+      </a>
     )
   }
   return (
