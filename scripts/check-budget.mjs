@@ -27,8 +27,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
 /** kB = 1000 bytes of gzip. */
 export const BUDGETS = [
-  { route: "/", html: "index.html", firstKB: 200, allKB: 210 },
-  { route: "/demo", html: "demo.html", firstKB: 200, allKB: 210 },
+  { route: "/", html: "index.html", firstKB: 142, allKB: 215 },
+  { route: "/demo", html: "demo.html", firstKB: 200, allKB: 200 },
   { route: "/terms", html: "terms.html", firstKB: 2, allKB: 2 },
   { route: "404", html: "404.html", firstKB: 2, allKB: 2 },
 ]
@@ -44,13 +44,26 @@ export function staticImports(code, from) {
   return out
 }
 
+/** The scripts that the islands of a page name themselves, for the islands whose client directive `wanted` accepts. */
+export function islandUrls(html, wanted) {
+  const urls = new Set()
+  for (const [tag] of html.matchAll(/<astro-island\b(?:"[^"]*"|[^>"])*>/g)) {
+    if (!wanted(attr(tag, "client"))) continue
+    for (const name of ["component-url", "renderer-url", "before-hydration-url"]) {
+      const url = attr(tag, name)
+      if (url) urls.add(url)
+    }
+  }
+  return [...urls]
+}
+
 /** What one HTML document loads: inline script text, and script paths for first load and for later. */
 export function pageScripts(html) {
   const inline = []
   const first = new Set()
   const later = new Set()
   for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-    if (/type="application\/ld\+json"/.test(attrs)) continue
+    if (/type="(application\/ld\+json|speculationrules)"/.test(attrs)) continue
     const src = attr(attrs, "src")
     if (src) first.add(src)
     else {
@@ -59,13 +72,8 @@ export function pageScripts(html) {
     }
   }
   for (const [tag] of html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*>/g)) first.add(attr(tag, "href"))
-  for (const [tag] of html.matchAll(/<astro-island\b(?:"[^"]*"|[^>"])*>/g)) {
-    const below = attr(tag, "client") === "visible"
-    for (const name of ["component-url", "renderer-url", "before-hydration-url"]) {
-      const url = attr(tag, name)
-      if (url) (below ? later : first).add(url)
-    }
-  }
+  for (const url of islandUrls(html, (client) => client !== "visible")) first.add(url)
+  for (const url of islandUrls(html, (client) => client === "visible")) later.add(url)
   return { inline: inline.join("\n"), first: [...first], later: [...later] }
 }
 

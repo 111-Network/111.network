@@ -2,6 +2,7 @@
 import react from "@astrojs/react"
 import tailwindcss from "@tailwindcss/vite"
 import { defineConfig } from "astro/config"
+import preloadIslands from "./scripts/preload-islands.mjs"
 
 // The browsers the site supports. Vite would otherwise target only the newest
 // ones, and the CSS minifier would drop the prefixes older Safari still needs.
@@ -16,7 +17,7 @@ export default defineConfig({
   build: { format: "file" },
   trailingSlash: "never",
   devToolbar: { enabled: false },
-  integrations: [react()],
+  integrations: [react(), preloadIslands()],
   vite: {
     plugins: [tailwindcss()],
     build: {

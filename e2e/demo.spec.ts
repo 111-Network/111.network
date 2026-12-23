@@ -1412,6 +1412,19 @@ test.describe("cookie banner on /demo", () => {
     await expect(banner).toContainText("strictly necessary cookies")
     expect(await banner.evaluate((el) => getComputedStyle(el).position)).not.toBe("fixed")
 
+    // It is there from the first paint on: nothing moves when it appears.
+    const shift = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let total = 0
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) total += (entry as PerformanceEntry & { value: number }).value
+          }).observe({ type: "layout-shift", buffered: true })
+          setTimeout(() => resolve(total), 300)
+        }),
+    )
+    expect(shift).toBe(0)
+
     const bannerBox = await banner.boundingBox()
     const shellBefore = await shellRoot(page).boundingBox()
     expect(bannerBox).not.toBeNull()

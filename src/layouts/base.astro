@@ -5,7 +5,7 @@ import geistMono from "@/assets/fonts/GeistMono-Variable.woff2?url"
 import geistPixelLine from "@/assets/fonts/GeistPixel-Line.woff2?url"
 import silkscreen400 from "@/assets/fonts/Silkscreen-400-latin.woff2?url"
 import silkscreen700 from "@/assets/fonts/Silkscreen-700-latin.woff2?url"
-import { SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site"
+import { DEMO_PATH, SHARE_IMAGE_ALT, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site"
 import "@/styles/globals.css"
 
 /** The document around every page: head, fonts, structured data and the cookie notice. */
@@ -27,6 +27,10 @@ const url = `${SITE_URL}${path}`
 
 const FONTS = [silkscreen700, silkscreen400, geistMono, geistPixelLine]
 const FAVICON_SIZES = ["16x16", "32x32", "48x48"]
+/** Browsers that know speculation rules fetch the next page once a link to it is hovered or pressed. */
+const PREFETCH = {
+  prefetch: [{ where: { href_matches: ["/", DEMO_PATH, "/terms"].filter((to) => to !== (path || "/")) }, eagerness: "moderate" }],
+}
 const KEYWORDS = [
   "mesh network",
   "peer-to-peer messaging",
@@ -94,6 +98,7 @@ const KEYWORDS = [
     <meta name="twitter:image:height" content="600" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon" />
     {FAVICON_SIZES.map((size) => <link rel="icon" href={`/favicon-${size}.png`} sizes={size} type="image/png" />)}
+    <script type="speculationrules" is:inline set:html={JSON.stringify(PREFETCH)} />
     <slot name="head" />
   </head>
   <body class="font-mono antialiased">

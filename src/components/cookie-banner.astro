@@ -10,6 +10,11 @@ import CloseIcon from "@/components/common/close-icon.astro"
  * - inFlow (/demo, plan §6.5): the dashboard fills the viewport, so a floating
  *   box would cover it. There the notice is a row in the page's own layout: the
  *   dashboard shrinks while it is open and gets the space back afterwards.
+ *
+ * The script is inline and plain JavaScript on purpose: it runs while the page
+ * is still being read, so the notice is part of the first paint and nothing
+ * moves later. Storage that cannot be read (private mode, blocked site data)
+ * counts as "no choice yet", and closing the notice works there too.
  */
 export interface Props {
   inFlow?: boolean
@@ -73,39 +78,33 @@ const LINK =
   }
 </template>
 
-<script>
-  const CONSENT_KEY = "111-cookie-consent"
-  const template = document.querySelector<HTMLTemplateElement>("template[data-cookie-banner]")
-
-  /** A choice is stored. Unreadable storage (private mode, blocked site data) counts as "no choice yet". */
-  function hasChoice(): boolean {
-    try {
-      return Boolean(localStorage.getItem(CONSENT_KEY))
-    } catch {
-      return false
+<script is:inline>
+  ;(() => {
+    const KEY = "111-cookie-consent"
+    const template = document.currentScript.previousElementSibling
+    const hasChoice = () => {
+      try {
+        return Boolean(localStorage.getItem(KEY))
+      } catch {
+        return false
+      }
     }
-  }
-
-  if (template && !hasChoice()) {
-    const banner = template.content.firstElementChild?.cloneNode(true) as HTMLElement
-    const onStorage = () => {
-      if (hasChoice()) close()
-    }
+    if (hasChoice()) return
+    const banner = template.content.firstElementChild.cloneNode(true)
+    const onStorage = () => hasChoice() && close()
     const close = () => {
       banner.remove()
-      window.removeEventListener("storage", onStorage)
+      removeEventListener("storage", onStorage)
     }
     banner.addEventListener("click", (event) => {
-      const button = (event.target as Element).closest<HTMLElement>("[data-consent]")
+      const button = event.target.closest("[data-consent]")
       if (!button) return
       try {
-        localStorage.setItem(CONSENT_KEY, button.dataset.consent ?? "dismissed")
-      } catch {
-        // Storage not available: the notice still closes for this page view.
-      }
+        localStorage.setItem(KEY, button.dataset.consent)
+      } catch {}
       close()
     })
-    window.addEventListener("storage", onStorage)
+    addEventListener("storage", onStorage)
     template.after(banner)
-  }
+  })()
 </script>

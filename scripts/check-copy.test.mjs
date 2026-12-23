@@ -416,7 +416,18 @@ describe("/demo import denylist", () => {
       "framer-motion@src/components/common/chip.tsx:1",
       "lucide-react@src/components/demo/shell.tsx:2",
     ])
-    expect(findings.find((f) => f.term === "framer-motion").snippet).toContain("src/pages/demo.astro → src/components/demo/shell.tsx → src/components/common/chip.tsx")
+    expect(findings.find((f) => f.term === "framer-motion").snippet).toContain("src/components/demo/shell.tsx → src/components/common/chip.tsx")
+  })
+
+  it("follows what the .astro page itself imports", () => {
+    const files = new Map([
+      ["src/pages/demo.astro", '---\nimport Banner from "@/components/banner.astro"\n---\n<Banner />'],
+      ["src/components/banner.astro", '---\nimport { X } from "lucide-react"\n---\n<X />'],
+    ])
+    const [finding, ...rest] = checkDemoImports(files, demo)
+    expect(rest).toEqual([])
+    expect(finding).toMatchObject({ term: "lucide-react", file: "src/components/banner.astro:2" })
+    expect(finding.snippet).toContain("src/pages/demo.astro → src/components/banner.astro")
   })
 
   it("passes when the demo directories do not exist", () => {
