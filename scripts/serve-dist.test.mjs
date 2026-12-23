@@ -31,7 +31,10 @@ describe("public/_headers", () => {
       "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
       "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
     }
-    for (const page of ["/", "/demo", "/terms", "/nowhere", "/llms.txt"]) expect(headersFor(rules, page)).toEqual(security)
+    for (const page of ["/", "/demo", "/terms", "/nowhere", "/nowhere.txt"]) expect(headersFor(rules, page)).toEqual(security)
+    for (const file of ["/llms.txt", "/robots.txt", "/.well-known/security.txt"]) {
+      expect(headersFor(rules, file)).toEqual({ ...security, "content-type": "text/plain; charset=utf-8" })
+    }
     expect(headersFor(rules, "/_astro/x.js")).toEqual({ ...security, "cache-control": "public, max-age=31536000, immutable" })
   })
 

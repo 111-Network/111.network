@@ -481,14 +481,14 @@ test.describe("static files", () => {
       "/demo": /^text\/html/,
       "/terms": /^text\/html/,
       "/llms.txt": /^text\/plain; charset=utf-8/,
-      "/robots.txt": /^text\/plain/,
+      "/robots.txt": /^text\/plain; charset=utf-8/,
       "/manifest.webmanifest": /^application\/manifest\+json/,
       "/opengraph-image.png": /^image\/png/,
       "/twitter-image.png": /^image\/png/,
       "/apple-icon.png": /^image\/png/,
       "/favicon.ico": /^image\//,
       "/favicon-16x16.png": /^image\/png/,
-      "/.well-known/security.txt": /^text\/plain/,
+      "/.well-known/security.txt": /^text\/plain; charset=utf-8/,
     }
     for (const [path, type] of Object.entries(types)) {
       const response = await page.request.get(path, { maxRedirects: 0 })

@@ -129,7 +129,7 @@ export async function createHandler(root) {
     }
     const page = target.redirect ? null : await first(target.files)
     const found = page ?? (await load("/404.html"))
-    const headers = { "cache-control": DEFAULT_CACHE, ...headersFor(rules, pathname), "content-type": found.type, vary: "accept-encoding" }
+    const headers = { "cache-control": DEFAULT_CACHE, "content-type": found.type, ...headersFor(rules, pathname), vary: "accept-encoding" }
     const zip = found.gzipped && /\bgzip\b/.test(String(req.headers["accept-encoding"]))
     if (zip) headers["content-encoding"] = "gzip"
     const body = zip ? found.gzipped : found.body

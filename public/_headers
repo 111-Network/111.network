@@ -17,6 +17,15 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Said here because Cloudflare otherwise repeats the type a file was uploaded with.
+# One rule per file: with /*.txt, the 404 page for a missing one would be plain text.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+
 # Test copies on workers.dev, previews included, stay out of search engines.
 # The host is part of the rule, so 111.network never gets this header.
 https://:worker.:account.workers.dev/*
