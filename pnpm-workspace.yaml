@@ -1,6 +1,10 @@
+# Every branch is built automatically, so a package version must have been
+# public for a week (in minutes) before it can be installed here. Matches the
+# cooldown in .github/dependabot.yml.
+minimumReleaseAge: 10080
+
+# Install scripts are off unless a package is listed here as true.
 allowBuilds:
-  sharp: true
-  unrs-resolver: true
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+  esbuild: false
+  sharp: false
+  workerd: false

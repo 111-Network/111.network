@@ -1,6 +1,6 @@
 # Dependency updates (SECURITY.md, "Dependencies"). One grouped PR per area,
-# weekly, so a security release of Next.js or React is never waiting on a
-# human to notice it. Every PR still has to pass `pnpm check` and `pnpm e2e`.
+# weekly, so a security release of Astro or React is never waiting on a human
+# to notice it. Every PR still has to pass `pnpm check` and `pnpm e2e`.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,13 +9,19 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Only versions that have been public for a week, like minimumReleaseAge in
+    # pnpm-workspace.yaml. Security updates are not held back by this.
+    cooldown:
+      default-days: 7
     groups:
-      next:
-        patterns: ["next", "eslint-config-next", "@next/*"]
+      astro:
+        patterns: ["astro", "@astrojs/*"]
       react:
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       radix:
         patterns: ["@radix-ui/*"]
+      cloudflare:
+        patterns: ["cf"]
       dev-tooling:
         dependency-type: development
     ignore:
