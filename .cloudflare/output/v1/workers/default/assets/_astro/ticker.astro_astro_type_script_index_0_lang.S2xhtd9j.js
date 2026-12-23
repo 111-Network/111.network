@@ -1,1 +1,0 @@
-import{n as e}from"./in-view.B3dvpK87.js";var t=document.querySelector(`[data-ticker]`),n=t?.querySelector(`[data-ticker-track]`),r=t?.querySelector(`[data-ticker-action]`);if(t&&n&&r){let i=!1,a=!1,o=()=>n.classList.toggle(`animate-paused`,!i||a);e(t,e=>{i=e,o()}),t.querySelector(`button`)?.addEventListener(`click`,()=>{a=!a,r.textContent=a?`Play`:`Pause`,o()})}

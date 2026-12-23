@@ -1,1 +1,0 @@
-import{t as e}from"./utils.7NY-YztS.js";import{t}from"./jsx-runtime.Nl6Uf-3t.js";var n=t();function r({as:t=`div`,className:r,...i}){return(0,n.jsx)(t,{className:e(`border border-border bg-card shadow-panel`,r),...i})}export{r as t};
