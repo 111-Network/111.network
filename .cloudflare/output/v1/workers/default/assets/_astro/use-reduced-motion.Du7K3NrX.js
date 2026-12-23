@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime.Dl_DZoUm.js";import{t}from"./react.BRuyTisD.js";import{n,t as r}from"./motion.B1jD7_h-.js";var i=e(t(),1);function a(e){let t=window.matchMedia(r);return t.addEventListener(`change`,e),()=>t.removeEventListener(`change`,e)}function o(){return!1}function s(){return(0,i.useSyncExternalStore)(a,n,o)}export{s as t};

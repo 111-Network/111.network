@@ -1,1 +1,0 @@
-import{bn as e,yn as t}from"./shell.KG3D6cRZ.js";var n=e,r=t;function i(e=`message`){return r[e]}export{i as n,n as t};

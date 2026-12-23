@@ -1,1 +1,0 @@
-import{t as e}from"./utils.7NY-YztS.js";import{t}from"./jsx-runtime.Nl6Uf-3t.js";var n=t();function r({children:t,visuallyHidden:r,className:i}){return(0,n.jsx)(`p`,{role:`status`,"aria-live":`polite`,"aria-atomic":`true`,className:e(r?`sr-only`:`font-mono text-[10px] text-muted-foreground`,i),children:t})}export{r as t};

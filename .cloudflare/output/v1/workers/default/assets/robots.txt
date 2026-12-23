@@ -1,5 +1,0 @@
-User-Agent: *
-Allow: /
-
-Host: https://111.network
-Sitemap: https://111.network/sitemap.xml
