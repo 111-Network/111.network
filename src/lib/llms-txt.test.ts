@@ -15,14 +15,12 @@ import {
   SITE_VERSION,
 } from "@/lib/site"
 import { renderLlmsTxt } from "./llms-txt"
-import { GET, dynamic } from "./route"
+import { GET } from "@/pages/llms.txt"
 
 describe("/llms.txt route", () => {
-  it("is a force-static plain-text route", async () => {
-    expect(dynamic).toBe("force-static")
-    const res = GET()
-    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8")
-    expect(await res.text()).toBe(renderLlmsTxt())
+  it("is written at build time from renderLlmsTxt", async () => {
+    // The content type comes from the server, by file name (e2e checks it).
+    expect(await GET().text()).toBe(renderLlmsTxt())
   })
 })
 

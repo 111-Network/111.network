@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test"
 import { getLayer, LAYERS, type LayerNumber } from "../src/lib/layers"
 import { DEMO_PATH, SITE_URL } from "../src/lib/site"
 import { DEMO_MODE_KEY, demoMain, layoutOf, shellRoot, sidebarNav, waitForView } from "./demo-fixtures"
-import { expect, expectNavHydrated, openHome, test } from "./fixtures"
+import { expect, expectNavHydrated, live, openHome, test } from "./fixtures"
 
 // Deep links from the home page into the dashboard demo (plan P5 check: "verify every
 // <LayerFooter> link", §6.6 routes, §6.7 CTA band), on a phone (375 px) and a desktop (1280 px).
@@ -102,6 +102,7 @@ async function scrollTo(target: Locator): Promise<void> {
 
 /** Type one command into the finale terminal and press Enter. */
 async function run(page: Page, command: string): Promise<void> {
+  await live(page.locator("section#terminal"))
   const input = terminal(page).getByRole("textbox", { name: "Command" })
   await input.fill(command)
   await input.press("Enter")
@@ -137,8 +138,7 @@ async function expectMode(page: Page, mode: "SIMPLE" | "ADVANCED"): Promise<void
 
 /**
  * The demo has landed on a view: a measured shell, the right hash, exactly one h1 in main, and the
- * tab title that the shell's title effect writes (and re-asserts through a MutationObserver when the
- * page <title> hydrates after the island: a deep link is exactly the case that triggers that path).
+ * tab title that the shell's title effect writes.
  */
 async function expectLanding(page: Page, baseURL: string, hash: string, h1: string, title: string): Promise<void> {
   await expect(page).toHaveURL(`${baseURL}${DEMO_PATH}${hash}`)
@@ -245,7 +245,7 @@ test.describe("layer footers: home -> /demo and back", () => {
       await expect(page).toHaveURL(`${baseURL}/#install`)
       await expect(page.locator("#install")).toBeInViewport()
     } else {
-      // At lg and up: the home nav's install popover, loaded after hydration.
+      // At lg and up: the home nav's install popover.
       await site.getByRole("button", { name: "INSTALL", exact: true }).click()
       await expect(page.getByRole("dialog", { name: "Install" })).toBeVisible()
       await expect(page).toHaveURL(`${baseURL}${DEMO_PATH}#/nearby`)
@@ -397,7 +397,7 @@ test.describe("Layer 4: the embedded node window", () => {
     await openHome(page)
     await scrollTo(section(page, 4))
 
-    // Lazy: next/dynamic (ssr: false) loads the shell once the frame is within 400 px of the viewport.
+    // Lazy: the shell loads once the frame is within 400 px of the viewport.
     const win = nodeWindow(page)
     await expect(win).toHaveCount(1, { timeout: 15_000 })
     await expect(win.getByRole("heading", { level: 3, name: "Workshop laptop" })).toBeVisible({ timeout: 15_000 })
@@ -469,5 +469,35 @@ test.describe("sitemap", () => {
     expect(locs).toEqual([`${SITE_URL}/`, `${SITE_URL}${DEMO_PATH}`])
     expect(xml).not.toContain("#/")
     expect(xml).not.toContain("#layer-")
+  })
+})
+
+test.describe("static files", () => {
+  test("text files, icons and share images keep their addresses and types; unknown addresses are a 404 page", async ({
+    page,
+  }) => {
+    const types: Record<string, RegExp> = {
+      "/": /^text\/html/,
+      "/demo": /^text\/html/,
+      "/terms": /^text\/html/,
+      "/llms.txt": /^text\/plain; charset=utf-8/,
+      "/robots.txt": /^text\/plain/,
+      "/manifest.webmanifest": /^application\/manifest\+json/,
+      "/opengraph-image.png": /^image\/png/,
+      "/twitter-image.png": /^image\/png/,
+      "/apple-icon.png": /^image\/png/,
+      "/favicon.ico": /^image\//,
+      "/favicon-16x16.png": /^image\/png/,
+      "/.well-known/security.txt": /^text\/plain/,
+    }
+    for (const [path, type] of Object.entries(types)) {
+      const response = await page.request.get(path, { maxRedirects: 0 })
+      expect(response.status(), path).toBe(200)
+      expect(response.headers()["content-type"], path).toMatch(type)
+      expect(response.headers()["x-frame-options"], path).toBe("DENY")
+    }
+    const missing = await page.request.get("/nowhere")
+    expect(missing.status()).toBe(404)
+    expect(await missing.text()).toContain("This page could not be found.")
   })
 })

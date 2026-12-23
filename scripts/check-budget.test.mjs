@@ -2,47 +2,84 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { BUDGETS, firstLoadScripts, gzipSize, measureRoute } from "./check-budget.mjs"
+import { BUDGETS, gzipSize, measureRoute, pageScripts, staticImports } from "./check-budget.mjs"
 
-describe("measureRoute", () => {
-  const empty = fs.mkdtempSync(path.join(os.tmpdir(), "budget-"))
-  fs.mkdirSync(path.join(empty, "server", "app"), { recursive: true })
+const island = (client, component) =>
+  `<astro-island uid="x" component-url="/_astro/${component}.js" renderer-url="/_astro/client.js" props="{&quot;a&quot;:[0,&quot;x>y&quot;]}" ssr client="${client}" opts="{}">`
 
-  it("fails a required route whose HTML is missing and skips a pending one", () => {
-    expect(measureRoute(empty, { route: "/", html: "index.html", budgetKB: 1 })).toMatchObject({ notPrerendered: true })
-    expect(measureRoute(empty, { route: "/demo", html: "demo.html", budgetKB: 1, pending: true })).toMatchObject({ skipped: true })
+const HTML = [
+  '<link rel="modulepreload" href="/_astro/pre.js">',
+  '<script type="application/ld+json">{"not":"code"}</script>',
+  "<script>inline()</script>",
+  '<script type="module" src="/_astro/nav.js"></script>',
+  '<script type="module">import"/_astro/anchor.js";</script>',
+  island("load", "app"),
+  island("media", "menu"),
+  island("idle", "hero"),
+  island("visible", "below"),
+].join("")
+
+describe("pageScripts", () => {
+  const scripts = pageScripts(HTML)
+
+  it("puts scripts and the islands of the first screen in the first load, and lower islands in later", () => {
+    expect(scripts.first.toSorted()).toEqual(
+      ["anchor", "app", "client", "hero", "menu", "nav", "pre"].map((name) => `/_astro/${name}.js`),
+    )
+    expect(scripts.later).toEqual(["/_astro/below.js", "/_astro/client.js"])
   })
 
-  it("keeps the home route required", () => {
-    expect(BUDGETS.find((b) => b.route === "/")?.pending).toBeFalsy()
+  it("counts inline scripts, but not structured data", () => {
+    expect(scripts.inline).toContain("inline()")
+    expect(scripts.inline).not.toContain("not")
   })
 })
 
-describe("firstLoadScripts", () => {
-  it("collects first-paint chunks, deduped, without nomodule polyfills", () => {
-    const html = [
-      '<link rel="stylesheet" href="/_next/static/chunks/a.css"/>',
-      '<link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/main.js"/>',
-      '<link rel="preload" as="font" href="/_next/static/media/f.woff2"/>',
-      '<link rel="modulepreload" href="/_next/static/chunks/mod.js"/>',
-      '<script src="/_next/static/chunks/main.js" async=""></script>',
-      '<script src="/_next/static/chunks/page.js?dpl=1" async=""></script>',
-      '<script src="/_next/static/chunks/polyfills.js" noModule=""></script>',
-      '<script src="https://va.vercel-scripts.com/x.js"></script>',
-      "<script>self.__next_f.push([1])</script>",
-    ].join("")
-    expect(firstLoadScripts(html)).toEqual(["/_next/static/chunks/main.js", "/_next/static/chunks/mod.js", "/_next/static/chunks/page.js"])
+describe("staticImports", () => {
+  it("follows static imports and re-exports, not dynamic ones", () => {
+    const code = 'import{a}from"./a.js";import"./b.js";export{c}from"/_astro/c.js";const d=()=>import("./d.js")'
+    expect(staticImports(code, "/_astro/x.js")).toEqual(["/_astro/a.js", "/_astro/b.js", "/_astro/c.js"])
+  })
+})
+
+describe("measureRoute", () => {
+  const dist = fs.mkdtempSync(path.join(os.tmpdir(), "budget-"))
+  fs.mkdirSync(path.join(dist, "_astro"))
+  const write = (name, code) => fs.writeFileSync(path.join(dist, "_astro", `${name}.js`), code)
+  for (const name of ["pre", "nav", "anchor", "app", "menu", "hero", "client", "shared"]) write(name, `/* ${name} */`)
+  write("below", 'import"./shared.js";import"./hero.js";')
+  fs.writeFileSync(path.join(dist, "index.html"), HTML)
+  const entry = { route: "/", html: "index.html", firstKB: 10, allKB: 10 }
+
+  it("counts every file once, with what it imports", () => {
+    const r = measureRoute(dist, entry)
+    expect(r.firstChunks.size).toBe(7)
+    expect(r.allChunks.size).toBe(9)
+    expect(r.all).toBeGreaterThan(r.first)
+    expect(r).toMatchObject({ over: false, missing: [] })
+  })
+
+  it("is over when either budget is exceeded", () => {
+    expect(measureRoute(dist, { ...entry, firstKB: 0 }).over).toBe(true)
+    expect(measureRoute(dist, { ...entry, allKB: 0 }).over).toBe(true)
+  })
+
+  it("reports a script that is not in the build, and a page that was not built", () => {
+    fs.writeFileSync(path.join(dist, "broken.html"), '<script type="module" src="/_astro/gone.js"></script>')
+    expect(measureRoute(dist, { ...entry, html: "broken.html" }).missing).toEqual(["/_astro/gone.js"])
+    expect(measureRoute(dist, { ...entry, html: "gone.html" })).toMatchObject({ notBuilt: true })
   })
 })
 
 describe("budgets", () => {
-  it("has one entry per route, each with an html file and a positive budget", () => {
+  it("has one entry per page, each with an html file and positive budgets", () => {
     const routes = BUDGETS.map((b) => b.route)
     expect(new Set(routes).size).toBe(routes.length)
-    expect(routes).toContain("/")
+    for (const route of ["/", "/demo"]) expect(routes).toContain(route)
     for (const b of BUDGETS) {
       expect(b.html).toMatch(/\.html$/)
-      expect(b.budgetKB).toBeGreaterThan(0)
+      expect(b.firstKB).toBeGreaterThan(0)
+      expect(b.allKB).toBeGreaterThanOrEqual(b.firstKB)
     }
   })
 

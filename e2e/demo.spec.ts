@@ -1395,7 +1395,7 @@ test.describe("animated path (no reduced motion)", () => {
 // ----------------------------------------------------------------------------- cookie banner
 
 test.describe("cookie banner on /demo", () => {
-  test("renders in flow inside #demo-cookie-slot above the shell; dismissing it gives the shell the room back", async ({ page, viewport }) => {
+  test("renders in flow above the shell; dismissing it gives the shell the room back", async ({ page, viewport }) => {
     // The shared fixture presets a dismissed consent; this test wants the banner, so drop the key again.
     await page.addInitScript((key) => {
       try {
@@ -1406,26 +1406,24 @@ test.describe("cookie banner on /demo", () => {
     }, CONSENT_KEY)
     await openDemo(page)
 
-    const slot = page.locator("#demo-cookie-slot")
-    const banner = slot.getByRole("region", { name: "Cookie consent" })
+    const banner = page.getByRole("region", { name: "Cookie consent" })
     await expect(banner).toBeVisible()
     await expect(page.getByRole("dialog", { name: "Cookie consent" })).toHaveCount(0)
     await expect(banner).toContainText("strictly necessary cookies")
     expect(await banner.evaluate((el) => getComputedStyle(el).position)).not.toBe("fixed")
 
-    const slotBox = await slot.boundingBox()
+    const bannerBox = await banner.boundingBox()
     const shellBefore = await shellRoot(page).boundingBox()
-    expect(slotBox).not.toBeNull()
+    expect(bannerBox).not.toBeNull()
     expect(shellBefore).not.toBeNull()
-    expect(slotBox?.height ?? 0).toBeGreaterThan(20)
-    expect(Math.round(shellBefore?.y ?? 0)).toBeGreaterThanOrEqual(Math.round((slotBox?.y ?? 0) + (slotBox?.height ?? 0)) - 1)
+    expect(bannerBox?.height ?? 0).toBeGreaterThan(20)
+    expect(Math.round(shellBefore?.y ?? 0)).toBeGreaterThanOrEqual(Math.round((bannerBox?.y ?? 0) + (bannerBox?.height ?? 0)) - 1)
     const widths = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }))
     expect(widths.inner).toBe(viewport?.width)
     expect(widths.scroll).toBeLessThanOrEqual(widths.inner)
 
     await banner.getByRole("button", { name: "Dismiss cookie banner" }).click()
     await expect(banner).toHaveCount(0)
-    await expect(slot).toBeEmpty()
     await expect.poll(() => shellRoot(page).evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBeGreaterThan(
       Math.round(shellBefore?.height ?? 0),
     )

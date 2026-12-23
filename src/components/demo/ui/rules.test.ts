@@ -52,12 +52,5 @@ describe("demo/ui sources follow the port rules", () => {
       const specs = [...code.matchAll(/^\s*(?:import|export)[^"']*from\s+["']([^"']+)["']/gm)].map((m) => m[1])
       for (const s of specs) expect(s).toMatch(/^(react|\.\/[\w-]+|@\/lib\/utils|@\/hooks\/use-copy|\.\.\/copy\/core)$/)
     })
-
-    it(`${name} is a client module only when it holds state or attaches its own handlers`, () => {
-      const src = strip(code)
-      const client = /^"use client"/.test(code)
-      const needsClient = /\buse(State|Ref|Effect|LayoutEffect|Copy|SyncExternalStore|Callback|Memo|Reducer|Id)\s*\(/.test(src) || /\son[A-Z][A-Za-z]*=\{/.test(src)
-      expect({ name, client }).toEqual({ name, client: needsClient })
-    })
   }
 })

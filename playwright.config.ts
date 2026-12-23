@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test"
 
-// Browser smoke tests for the built site (e2e/). They run against the
-// production server, so build first: `pnpm build && pnpm e2e`.
-// Kept out of `pnpm check` and the Vercel build on purpose; vitest only
+// Browser smoke tests for the built site (e2e/). They run against ./dist,
+// served the way Cloudflare serves it (scripts/serve-dist.mjs), so build first:
+// `pnpm build && pnpm e2e`. Kept out of `pnpm check` on purpose; vitest only
 // collects src/ and scripts/, so it never picks these up.
 
 const PORT = 3100

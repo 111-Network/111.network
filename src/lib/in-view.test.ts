@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-// Node-env test of the pooled observer behind useInViewPlay, with a stub
+// Node-env test of the pooled observer behind useInViewPlay and playInView, with a stub
 // IntersectionObserver that fires on demand.
 
 type Entry = { target: Element; isIntersecting: boolean }
@@ -33,7 +33,7 @@ const flush = () => new Promise<void>((resolve) => queueMicrotask(resolve))
 
 async function load() {
   vi.resetModules()
-  return import("@/hooks/use-in-view-play")
+  return import("@/lib/in-view")
 }
 
 beforeEach(() => {

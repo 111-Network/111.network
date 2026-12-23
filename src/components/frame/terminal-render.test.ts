@@ -1,7 +1,7 @@
 import { createElement } from "react"
 import { renderToString } from "react-dom/server"
-import { describe, expect, it } from "vitest"
-import { Terminal } from "@/components/frame/terminal"
+import { beforeAll, describe, expect, it } from "vitest"
+import Terminal from "@/components/frame/terminal.astro"
 import {
   INITIAL_INTERPRETER_STATE,
   WELCOME_LINE,
@@ -10,12 +10,16 @@ import {
   type TerminalContext,
 } from "@/components/frame/terminal-commands"
 import { TerminalLine } from "@/components/frame/terminal-console"
+import { renderAstro } from "@/lib/render-astro"
 import { GITHUB_URL } from "@/lib/site"
 
 // Server render of the finale terminal (what the prerendered HTML holds).
 
 describe("Terminal server render", () => {
-  const html = renderToString(createElement(Terminal))
+  let html = ""
+  beforeAll(async () => {
+    html = await renderAstro(Terminal)
+  })
 
   it("renders the #terminal anchor with the nav scroll margin", () => {
     expect(html).toMatch(/<section[^>]*id="terminal"[^>]*class="[^"]*scroll-mt-nav/)

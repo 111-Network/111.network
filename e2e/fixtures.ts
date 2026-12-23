@@ -4,9 +4,6 @@ import { test as base, expect, type Locator, type Page } from "@playwright/test"
 //
 // - The cookie banner is a fixed box over the bottom-left corner; a stored
 //   choice keeps it closed so it never sits on top of a control we click.
-// - The analytics script is served by the production host only; on a local
-//   `next start` it 404s, which the browser logs as a console error. Answer
-//   it with an empty script so the console check sees only the site's own errors.
 // - Every test fails if the page logged a console error, an uncaught error or
 //   any hydration message while it ran (React reports hydration mismatches
 //   through console.error in production).
@@ -27,9 +24,6 @@ export const test = base.extend<HomeFixtures>({
         // Storage blocked: the banner then shows, and the tests still scroll past it.
       }
     }, CONSENT_KEY)
-    await page.route("**/_vercel/insights/**", (route) =>
-      route.fulfill({ status: 200, contentType: "text/javascript", body: "" }),
-    )
     await provide(page)
   },
 
@@ -51,20 +45,43 @@ export const test = base.extend<HomeFixtures>({
 export { expect }
 
 /**
- * Open the home page and wait until the client has taken over: the nav swaps
- * its server-rendered overlay placeholder (INSTALL at lg and up, MENU below)
- * for the real trigger, which carries data-hydrated. That happens only after
- * the whole page has hydrated, so clicks and typing reach React from here on.
- * (Not aria-controls: Radix Dialog sets it on the trigger only while open.)
+ * Open the home page and wait until its first screen is live: the header's
+ * overlay button (INSTALL at lg and up, MENU below) and the install terminal.
+ * The islands further down start when they come near the viewport; a test that
+ * uses one waits for it with `live`.
  */
 export async function openHome(page: Page, path = "/"): Promise<void> {
   await page.goto(path)
   await expectNavHydrated(page)
+  await islandsStarted(page.locator("main > :first-child"))
 }
 
-/** The nav's real overlay trigger (not the server placeholder) is on the page. */
+/** The nav's overlay button has its React handlers (hooks/use-overlay.ts sets data-live). */
 export async function expectNavHydrated(page: Page): Promise<void> {
-  await expect(page.locator('header button[aria-haspopup="dialog"][data-hydrated]')).toHaveCount(1)
+  await expect(page.locator("header button[data-overlay][data-live]")).toHaveCount(1)
+}
+
+/** Every island inside `scope` has started: Astro drops the `ssr` attribute once it hands over to React. */
+async function islandsStarted(scope: Locator): Promise<void> {
+  await expect(scope.first().locator("astro-island[ssr]")).toHaveCount(0)
+  await nextFrame(scope.page())
+}
+
+/**
+ * Pass over a section the way a visitor does, so that all of its islands come
+ * near the viewport, wait until they take input, and go back to its top.
+ */
+export async function live(section: Locator): Promise<Locator> {
+  await section.evaluate(async (el) => {
+    for (const island of el.querySelectorAll("astro-island[ssr]")) {
+      // The island element itself has no box (display: contents).
+      island.firstElementChild?.scrollIntoView({ block: "start", behavior: "instant" })
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }
+    el.scrollIntoView({ block: "start", behavior: "instant" })
+  })
+  await islandsStarted(section)
+  return section
 }
 
 /** Resolve after the browser has painted two more frames. */

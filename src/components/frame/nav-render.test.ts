@@ -1,9 +1,8 @@
-import { createElement } from "react"
-import { renderToString } from "react-dom/server"
-import { describe, expect, it } from "vitest"
-import { Hero } from "@/components/frame/hero"
-import { Navigation } from "@/components/frame/navigation"
+import { beforeAll, describe, expect, it } from "vitest"
+import Hero from "@/components/frame/hero.astro"
+import Navigation from "@/components/frame/navigation.astro"
 import { LAYERS } from "@/lib/layers"
+import { renderAstro } from "@/lib/render-astro"
 import { ANCHORS, DEMO_PATH, DEMO_READY, GITHUB_URL, INSTALL_COMMANDS, SITE_VERSION } from "@/lib/site"
 
 // Server render of the header (what the prerendered HTML holds), checked
@@ -14,7 +13,10 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const count = (haystack: string, needle: string) => haystack.split(needle).length - 1
 
 describe("Navigation server render", () => {
-  const html = renderToString(createElement(Navigation))
+  let html = ""
+  beforeAll(async () => {
+    html = await renderAstro(Navigation)
+  })
 
   it("is a sticky, blurred header with a skip link to #main", () => {
     expect(html).toMatch(/<header[^>]*class="[^"]*sticky[^"]*backdrop-blur-md/)
@@ -56,25 +58,25 @@ describe("Navigation server render", () => {
     expect(html).not.toContain(`id="${ANCHORS.install}"`)
   })
 
-  it("server-renders the INSTALL and MENU triggers as closed placeholder buttons", () => {
+  it("server-renders the INSTALL and MENU triggers as closed buttons", () => {
     expect(html).toMatch(/<button type="button" aria-haspopup="dialog" aria-expanded="false" data-state="closed"[^>]*>INSTALL<\/button>/)
     expect(html).toMatch(/<button type="button" aria-haspopup="dialog" aria-expanded="false" data-state="closed"[^>]*>MENU<\/button>/)
   })
 
-  it("keeps the overlays' content out of the HTML (they load after hydration)", () => {
+  it("keeps the overlays' content out of the HTML (they render when opened)", () => {
     expect(html).not.toContain(esc(INSTALL_COMMANDS.host))
     expect(html).not.toContain(esc(SITE_VERSION))
     expect(html).not.toContain("Layers and pages")
   })
 
   it("draws the ten-segment depth strip, empty", () => {
-    expect(count(html, "data-fill=")).toBe(10)
+    expect(count(html, "data-fill")).toBe(10)
   })
 })
 
 describe("Navigation + Hero", () => {
-  it("the page has exactly one #install", () => {
-    const html = renderToString(createElement(Navigation)) + renderToString(createElement(Hero))
+  it("the page has exactly one #install", async () => {
+    const html = (await renderAstro(Navigation)) + (await renderAstro(Hero))
     expect(count(html, `id="${ANCHORS.install}"`)).toBe(1)
   })
 })

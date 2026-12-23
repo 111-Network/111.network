@@ -1,4 +1,6 @@
 import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 import {
   DEFAULT_CONFIG,
@@ -10,9 +12,8 @@ import {
   findMatches,
   formatReport,
   htmlToText,
-  isTextBody,
+  loadInputs,
   matchesId,
-  routeFromBodyPath,
   routeFromHtmlPath,
   runCopyCheck,
 } from "./check-copy.mjs"
@@ -89,9 +90,9 @@ describe("ids and routes", () => {
   it("matches exact ids, globs and *", () => {
     expect(matchesId("/terms", "/terms")).toBe(true)
     expect(matchesId("/terms", "/")).toBe(false)
-    expect(matchesId("src/app/terms/**", "src/app/terms/page.tsx")).toBe(true)
-    expect(matchesId("src/app/terms/**", "src/app/page.tsx")).toBe(false)
-    expect(matchesId("src/app/*.tsx", "src/app/terms/page.tsx")).toBe(false)
+    expect(matchesId("src/pages/terms/**", "src/pages/terms/page.astro")).toBe(true)
+    expect(matchesId("src/pages/terms/**", "src/pages/page.astro")).toBe(false)
+    expect(matchesId("src/pages/*.astro", "src/pages/terms/page.astro")).toBe(false)
     expect(matchesId("*", "/anything")).toBe(true)
   })
 })
@@ -99,7 +100,7 @@ describe("ids and routes", () => {
 describe("allowOn", () => {
   const config = {
     text: [{ term: "anonymous", allowOn: ["/terms"] }],
-    names: [{ term: "Vercel", allowOn: ["/terms", "src/app/terms/**"] }],
+    names: [{ term: "Cloudflare", allowOn: ["/terms", "src/pages/terms.astro"] }],
   }
 
   it("allows a text term only on its routes", () => {
@@ -112,11 +113,11 @@ describe("allowOn", () => {
 
   it("allows a name only in its source paths and routes", () => {
     const sources = new Map([
-      ["src/app/terms/page.tsx", `export default () => <p>hosted on Vercel; Vercel&apos;s policy</p>`],
-      ["src/app/page.tsx", `export const host = "Vercel"`],
+      ["src/pages/terms.astro", "<p>hosted on Cloudflare; Cloudflare&apos;s policy</p>"],
+      ["src/pages/index.astro", `---\nconst host = "Cloudflare"\n---\n<p>{host}</p>`],
     ])
-    const result = runCopyCheck({ config, pages: [page("/terms", "Vercel"), page("/", "<i>Vercel</i>")], sources })
-    expect(errors(result).map((f) => f.file)).toEqual(["/.html", "src/app/page.tsx:1"])
+    const result = runCopyCheck({ config, pages: [page("/terms", "Cloudflare"), page("/", "<i>Cloudflare</i>")], sources })
+    expect(errors(result).map((f) => f.file)).toEqual(["/.html", "src/pages/index.astro:2"])
   })
 
   it("masks alwaysAllowed words", () => {
@@ -210,13 +211,13 @@ describe("source scanning", () => {
   it("allows a text term in the source paths of its allowOn", () => {
     const sources = new Map([
       ["src/lib/devices.ts", 'type C = "2A" | "2B"'],
-      ["src/app/terms/page.tsx", "export default () => <p>anonymous page views</p>"],
+      ["src/pages/terms.astro", "<p>anonymous page views</p>"],
     ])
     const config = {
       text: [
         { term: "2A", caseSensitive: true, allowOn: ["src/lib/devices.ts"] },
         { term: "2B", caseSensitive: true, allowOn: ["src/lib/devices.ts"] },
-        { term: "anonymous", allowOn: ["/terms", "src/app/terms/**"] },
+        { term: "anonymous", allowOn: ["/terms", "src/pages/terms.astro"] },
       ],
     }
     expect(errors(runCopyCheck({ config, sources }))).toEqual([])
@@ -235,7 +236,7 @@ describe("HTML text", () => {
     const html = [
       '<head><title>T1</title><meta name="keywords" content="k1,k2"/><style>.satellite{}</style></head>',
       '<body><img alt="a1"/><button aria-label="b1" title="t2" class="cls">x<!-- -->y</button>',
-      '<script>self.__next_f.push("rsc satellite")</script>',
+      '<script>push("satellite")</script>',
       '<script type="application/ld+json">{"description":"ld1"}</script>',
       "<p>Tom&apos;s&nbsp;64&#32;KB</p></body>",
     ].join("")
@@ -273,14 +274,14 @@ describe("legacy tolerances", () => {
     const result = runCopyCheck({
       config: {
         text: ["satellite"],
-        legacy: { tolerate: [{ phrase: "satellite messaging", route: "src/app/layout.tsx", removeIn: "P1" }] },
+        legacy: { tolerate: [{ phrase: "satellite messaging", route: "src/layouts/base.ts", removeIn: "P1" }] },
       },
       sources: new Map([
-        ["src/app/layout.tsx", 'export const k = ["satellite messaging", "satellite uplink"]'],
-        ["src/app/page.tsx", 'export const k = "satellite messaging"'],
+        ["src/layouts/base.ts", 'export const k = ["satellite messaging", "satellite uplink"]'],
+        ["src/pages/page.ts", 'export const k = "satellite messaging"'],
       ]),
     })
-    expect(errors(result).map((f) => `${f.snippet}@${f.id}`)).toEqual(["satellite uplink@src/app/layout.tsx", "satellite messaging@src/app/page.tsx"])
+    expect(errors(result).map((f) => `${f.snippet}@${f.id}`)).toEqual(["satellite uplink@src/layouts/base.ts", "satellite messaging@src/pages/page.ts"])
     expect(result.legacy.tolerate[0].used).toBe(1)
   })
 
@@ -293,16 +294,62 @@ describe("legacy tolerances", () => {
   })
 })
 
-describe("built text routes", () => {
-  it("maps route bodies to routes and keeps only text bodies", () => {
-    expect(routeFromBodyPath("llms.txt.body")).toBe("/llms.txt")
-    expect(routeFromBodyPath("manifest.webmanifest.body")).toBe("/manifest.webmanifest")
-    expect(isTextBody("/manifest.webmanifest", { headers: { "content-type": "application/manifest+json" } })).toBe(true)
-    expect(isTextBody("/robots.txt", { headers: { "content-type": "text/plain" } })).toBe(true)
-    expect(isTextBody("/sitemap.xml", { headers: { "content-type": "application/xml" } })).toBe(true)
-    expect(isTextBody("/favicon.ico", { headers: { "content-type": "image/x-icon" } })).toBe(false)
-    expect(isTextBody("/llms.txt", undefined)).toBe(true)
-    expect(isTextBody("/opengraph-image.png", undefined)).toBe(false)
+describe("built site", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "copy-"))
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
+    fs.writeFileSync(path.join(root, file), text)
+  }
+
+  it("fails without a build", () => {
+    expect(() => loadInputs({ root })).toThrow(/no build output at dist/)
+  })
+
+  it("reads every page and every text file of dist, and .ts, .tsx and .astro sources", () => {
+    for (const file of ["index.html", "demo.html", "llms.txt", "manifest.webmanifest", "sitemap.xml", ".well-known/security.txt"]) write(`dist/${file}`, "x")
+    for (const file of ["favicon.ico", "opengraph-image.png", "_astro/a.js", "_headers"]) write(`dist/${file}`, "x")
+    for (const file of ["pages/index.astro", "lib/a.ts", "b.tsx", "styles/globals.css"]) write(`src/${file}`, "")
+    const inputs = loadInputs({ root })
+    expect(inputs.pages.map((p) => p.id).sort()).toEqual(["/", "/demo"])
+    expect(inputs.textFiles.map((f) => f.id).sort()).toEqual(["/.well-known/security.txt", "/llms.txt", "/manifest.webmanifest", "/sitemap.xml"])
+    expect([...inputs.sources.keys()].sort()).toEqual(["src/b.tsx", "src/lib/a.ts", "src/pages/index.astro"])
+  })
+})
+
+describe(".astro sources", () => {
+  const code = [
+    "---",
+    'import Base from "@/layouts/base.astro"',
+    'const word = "front"',
+    "---",
+    "",
+    "<!doctype html>",
+    "<!-- a comment satellite -->",
+    '<Base title="attr">',
+    '  <p set:html={word}>one &amp; two {["three"].map((w) => <b>{w}</b>)}</p>',
+    '  <Island client:visible={{ rootMargin: "4px" }} />',
+    "</Base>",
+    "<style>.satellite { color: red }</style>",
+    "<script>",
+    '  import "@/scripts/links"',
+    '  const label: string = "five"',
+    "</script>",
+  ].join("\n")
+
+  it("reads the frontmatter, the template and the scripts, with true line numbers", () => {
+    const strings = extractSourceStrings("src/pages/x.astro", code)
+    expect(strings.map((s) => `${s.line}:${s.text}`)).toEqual(["3:front", "15:five", "8:attr", "9:one & two", "9:three", "10:4px"])
+  })
+
+  it("finds the imports of the frontmatter and of the scripts", () => {
+    expect(extractImports("src/pages/x.astro", code)).toEqual([
+      { spec: "@/layouts/base.astro", line: 2 },
+      { spec: "@/scripts/links", line: 14 },
+    ])
+  })
+
+  it("stops on a file it cannot read, instead of skipping its text", () => {
+    expect(() => extractSourceStrings("src/x.astro", "<p>satellite <b></p>")).toThrow(/cannot read src\/x\.astro:1/)
   })
 })
 
@@ -344,7 +391,7 @@ describe("requiredFiles and mustContain", () => {
 })
 
 describe("/demo import denylist", () => {
-  const demo = { dirs: ["src/components/demo", "src/app/demo"], deny: ["framer-motion", "lucide-react"] }
+  const demo = { dirs: ["src/components/demo", "src/pages/demo.astro"], deny: ["framer-motion", "lucide-react"] }
 
   it("collects runtime imports and skips type-only ones", () => {
     const code = [
@@ -359,7 +406,7 @@ describe("/demo import denylist", () => {
 
   it("flags direct and transitive imports of denied packages", () => {
     const files = new Map([
-      ["src/app/demo/page.tsx", 'import { Shell } from "@/components/demo/shell"\nexport default Shell'],
+      ["src/pages/demo.astro", '---\nimport { Shell } from "@/components/demo/shell"\n---\n<Shell />'],
       ["src/components/demo/shell.tsx", 'import { Chip } from "../common/chip"\nimport { X } from "lucide-react"\nexport const Shell = 1'],
       ["src/components/common/chip.tsx", 'import { motion } from "framer-motion"\nexport const Chip = 1'],
       ["src/components/frame/hero.tsx", 'import { motion } from "framer-motion"'],
@@ -369,11 +416,11 @@ describe("/demo import denylist", () => {
       "framer-motion@src/components/common/chip.tsx:1",
       "lucide-react@src/components/demo/shell.tsx:2",
     ])
-    expect(findings.find((f) => f.term === "framer-motion").snippet).toContain("src/app/demo/page.tsx → src/components/demo/shell.tsx → src/components/common/chip.tsx")
+    expect(findings.find((f) => f.term === "framer-motion").snippet).toContain("src/pages/demo.astro → src/components/demo/shell.tsx → src/components/common/chip.tsx")
   })
 
   it("passes when the demo directories do not exist", () => {
-    expect(checkDemoImports(new Map([["src/app/page.tsx", 'import "framer-motion"']]), demo)).toEqual([])
+    expect(checkDemoImports(new Map([["src/pages/page.ts", 'import "framer-motion"']]), demo)).toEqual([])
   })
 })
 
