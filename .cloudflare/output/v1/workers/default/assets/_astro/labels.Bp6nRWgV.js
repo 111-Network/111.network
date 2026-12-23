@@ -1,0 +1,1 @@
+import{t as e}from"./prng.DWTCdAm9.js";var t=`abcdefghijklmnopqrstuvwxyz234567`;function n(e,n){let r=``;for(let i=0;i<n;i++)r+=t[Math.floor(e()*32)];return r}function r(t){let r=e(t);return`${n(r,4)}-${n(r,4)}-${n(r,2)}`}export{r as n,t};
