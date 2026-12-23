@@ -501,6 +501,18 @@ test.describe("static files", () => {
     expect(await missing.text()).toContain("This page could not be found.")
   })
 
+  test("the CSS asks for widths in the form older Safari knows", async ({ page }) => {
+    const html = await (await page.request.get("/")).text()
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, href]) => href)
+    expect(sheets.length).toBeGreaterThan(0)
+    for (const sheet of sheets) {
+      const css = await (await page.request.get(sheet)).text()
+      expect(css).toContain("(min-width:64rem)")
+      // Container queries may use it: they never existed without that form.
+      expect(css.match(/@media[^{]*\b(width|height)\s*[<>][^{]*/g), sheet).toBeNull()
+    }
+  })
+
   test("the 404 page leads back to the site", async ({ page, consoleProblems }) => {
     const response = await page.goto("/old/address")
     expect(response?.status()).toBe(404)
