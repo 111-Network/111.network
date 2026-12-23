@@ -18,7 +18,7 @@ Cloudflare builds each push: `pnpm build`, then `pnpm cf deploy ./dist` on `main
 
 The site needs no environment variables and no secrets. The Cloudflare key belongs to the build in Cloudflare, never in this repository.
 
-Cloudflare Web Analytics must stay off for this domain, including the automatic setup: the Terms say the website uses no analytics.
+The Cloudflare Web Analytics script must stay off for this domain, including its automatic setup: the Terms say there is no analytics script, and SECURITY.md that no script comes from another domain. Cloudflare's own request counts need no script.
 
 ## Check before a push
 

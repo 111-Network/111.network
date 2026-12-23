@@ -49,7 +49,7 @@ Knowing the shape of the site tells you where a finding can and cannot land.
 - **It is a static site.** Every page is built ahead of time, and a Cloudflare Worker without code of its own serves the files. There is no server code of ours running per request, no database, no API route, no user account, no form that submits anywhere, no upload.
 - **It holds no secrets.** The site reads no environment variables. `.env*` files are ignored by git. Nothing in the repository is meant to be confidential.
 - **The demo runs in the browser only.** `/demo` is a simulation of the node dashboard: client-side state, a virtual clock, no network calls. It cannot reach a real node and nothing a visitor types leaves the page.
-- **No tracking, no cookies set by us.** The pages set no cookies. Three `localStorage` keys exist: the cookie-notice choice (`111-cookie-consent`) and, for the demo, its simple/advanced mode (`111.demo.mode`) and whether its sidebar is collapsed (`111.demo.rail`). There are no analytics.
+- **No tracking, no cookies set by us.** The pages set no cookies. Three `localStorage` keys exist: the cookie-notice choice (`111-cookie-consent`) and, for the demo, its simple/advanced mode (`111.demo.mode`) and whether its sidebar is collapsed (`111.demo.rail`). Our host, Cloudflare, counts requests to the website on its network; there is no analytics script and no analytics cookie. The Terms page says the same.
 - **No third-party scripts.** Fonts are part of this repository and served from our origin; no font, script or style is fetched from another domain at runtime. The inline scripts are Astro's island loader, the cookie notice, a list of pages the browser may fetch early, and the JSON-LD block. All are fixed at build time, never made from input.
 - **Response headers** set in `public/_headers` on every address: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off camera, microphone, geolocation, payment and USB, and a `Content-Security-Policy` with `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'` and `object-src 'none'`. TLS is provided by the host.
 - **The install command is treated as security-sensitive copy.** The command people are told to run never carries `sudo`, always comes with a "read it first" link to the script's source, and `INSTALL_LIVE` stays `false` until the installer domain actually serves the script. `pnpm check:install` fails the gate if the copyable command and the checked URL ever drift apart, and HEADs the URL once live.
@@ -73,7 +73,7 @@ These are GitHub settings, not code, so they cannot be shipped in a pull request
 - [ ] Settings → Code security → **Dependabot alerts** and **Dependabot security updates**: on.
 - [ ] Settings → Code security → **Secret scanning** and **Push protection**: on.
 - [ ] Settings → Branches → protect `main`: require a pull request, require the host's build check to pass, no force pushes.
-- [ ] Cloudflare: Web Analytics stays off for the domain, including its automatic setup (the Terms say there are no analytics).
+- [ ] Cloudflare: the Web Analytics script stays off for the domain, including its automatic setup (the Terms say there is no analytics script).
 
 ## Known gaps
 
