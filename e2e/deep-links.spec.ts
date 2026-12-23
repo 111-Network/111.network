@@ -500,4 +500,17 @@ test.describe("static files", () => {
     expect(missing.status()).toBe(404)
     expect(await missing.text()).toContain("This page could not be found.")
   })
+
+  test("the 404 page leads back to the site", async ({ page, consoleProblems }) => {
+    const response = await page.goto("/old/address")
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing at this address.")
+    const widths = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+    expect(widths[0]).toBeLessThanOrEqual(widths[1])
+    await page.getByRole("link", { name: "Go to the home page" }).click()
+    await expect(page).toHaveURL("/")
+    // The browser logs the 404 itself; that is the point of this test.
+    expect(consoleProblems.filter((problem) => !problem.includes("status of 404"))).toEqual([])
+    consoleProblems.length = 0
+  })
 })

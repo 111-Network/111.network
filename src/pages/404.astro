@@ -1,26 +1,60 @@
 ---
+import { FOCUS } from "@/components/frame/nav-styles"
 import Base from "@/layouts/base.astro"
+import { DEMO_PATH } from "@/lib/site"
+import { cn } from "@/lib/utils"
 
-// The page for unknown addresses. It keeps the plain look it always had: the
-// system font, and black or white by the visitor's own colour scheme.
+// The page for unknown addresses, in the hero's style: the logo bar, a ghost
+// number, a pixel headline and the hero's two buttons. Static, no island.
 ---
 
-<Base index={false}>
-  <style is:inline slot="head">
-    body { margin: 0; color: #000; background: #fff; }
-    .not-found { display: flex; height: 100vh; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"; }
-    .not-found h1 { display: inline-block; margin: 0 20px 0 0; padding: 0 23px 0 0; border-right: 1px solid rgba(0, 0, 0, 0.3);
-      font-size: 24px; font-weight: 500; line-height: 49px; vertical-align: top; }
-    .not-found h2 { margin: 0; font-size: 14px; font-weight: 400; line-height: 49px; }
-    @media (prefers-color-scheme: dark) {
-      body { color: #fff; background: #000; }
-      .not-found h1 { border-right-color: rgba(255, 255, 255, 0.3); }
-    }
-  </style>
-  <div class="not-found">
-    <div>
-      <h1>404</h1><div style="display: inline-block"><h2>This page could not be found.</h2></div>
-    </div>
+<Base title="Page not found" index={false}>
+  <div class="flex min-h-svh flex-col bg-background">
+    <header class="h-14 shrink-0 border-b border-border">
+      <div class="mx-auto flex h-full max-w-7xl items-center px-4 lg:px-8">
+        <a
+          href="/"
+          aria-label="111.network, home"
+          class={cn("flex min-h-11 items-center gap-2 font-mono text-sm text-foreground transition-opacity duration-200 hover:opacity-70", FOCUS)}
+        >
+          <span aria-hidden="true" class="text-muted-foreground">{">"}</span>
+          <span class="font-pixel tracking-wider">111.network</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-16 lg:px-8 lg:py-24">
+      <p aria-hidden="true" class="font-pixel-line text-7xl font-bold leading-none text-foreground/[0.08] md:text-9xl">404</p>
+      <p class="mt-6 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Error 404</p>
+      <h1 class="mt-2 font-pixel-line text-4xl font-bold tracking-tight text-foreground text-balance md:text-6xl">
+        Nothing at this address.
+      </h1>
+      <p class="mt-4 max-w-prose font-mono text-sm leading-relaxed text-muted-foreground md:text-base">
+        This page could not be found. The link may be old, or the address has a typo.
+      </p>
+
+      <div class="mt-10 flex flex-col items-start gap-4 sm:flex-row">
+        <a
+          href="/"
+          class={cn(
+            "group flex min-h-11 items-center gap-2 border border-foreground bg-foreground px-6 py-3 font-mono text-sm text-background transition-all duration-200 hover:bg-transparent hover:text-foreground",
+            FOCUS,
+            "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          )}
+        >
+          Go to the home page
+          <span aria-hidden="true" class="transition-transform duration-200 group-hover:translate-x-1">{"->"}</span>
+        </a>
+        <a
+          href={DEMO_PATH}
+          class={cn(
+            "flex min-h-11 items-center gap-2 border border-border bg-background px-6 py-3 font-mono text-sm text-muted-foreground transition-all duration-200 hover:border-foreground hover:text-foreground",
+            FOCUS,
+          )}
+        >
+          Open the demo
+        </a>
+      </div>
+    </main>
   </div>
 </Base>
