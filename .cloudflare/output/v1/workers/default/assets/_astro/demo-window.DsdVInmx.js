@@ -1,0 +1,1 @@
+import{t as e}from"./utils.7NY-YztS.js";import{$ as t,Y as n,mn as r,t as i,tn as a}from"./shell.KG3D6cRZ.js";import{t as o}from"./jsx-runtime.Nl6Uf-3t.js";var s=o();function c({initialPath:o=r,className:c}){let l=t(a,{router:`memory`,layout:`rail`,initialPath:o});return(0,s.jsx)(n,{store:l,children:(0,s.jsx)(i,{className:e(`h-full`,c)})})}export{c as DemoWindow};

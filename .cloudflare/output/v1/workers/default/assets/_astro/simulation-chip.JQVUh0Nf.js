@@ -1,0 +1,1 @@
+import{t as e}from"./utils.7NY-YztS.js";import{t}from"./jsx-runtime.Nl6Uf-3t.js";var n=t();function r({kind:t=`SIMULATION`,className:r}){return(0,n.jsx)(`span`,{className:e(`inline-flex items-center border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground`,r),children:t})}export{r as t};

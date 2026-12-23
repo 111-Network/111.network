@@ -1,0 +1,1 @@
+import{t as e}from"./utils.7NY-YztS.js";import{$ as t,Y as n,t as r,tn as i}from"./shell.KG3D6cRZ.js";import{t as a}from"./jsx-runtime.Nl6Uf-3t.js";var o=`demo-main`,s=a();function c({className:a}){let c=t(i,{router:`url`,layout:`auto`});return(0,s.jsx)(n,{store:c,children:(0,s.jsx)(r,{className:e(`min-h-0 flex-1`,a),mainId:o})})}export{c as DemoApp};
