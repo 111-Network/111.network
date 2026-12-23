@@ -46,24 +46,24 @@ Out of scope:
 
 Knowing the shape of the site tells you where a finding can and cannot land.
 
-- **It is a static site.** Every route is prerendered at build time. There is no server code of ours running per request, no database, no API route, no user account, no form that submits anywhere, no upload.
-- **It holds no secrets.** The only environment variable the code reads is `NEXT_PUBLIC_SITE_URL`, a public value used for canonical links on preview builds. `.env*` files are ignored by git. Nothing in the repository is meant to be confidential.
+- **It is a static site.** Every page is built ahead of time, and a Cloudflare Worker without code of its own serves the files. There is no server code of ours running per request, no database, no API route, no user account, no form that submits anywhere, no upload.
+- **It holds no secrets.** The site reads no environment variables. `.env*` files are ignored by git. Nothing in the repository is meant to be confidential.
 - **The demo runs in the browser only.** `/demo` is a simulation of the node dashboard: client-side state, a virtual clock, no network calls. It cannot reach a real node and nothing a visitor types leaves the page.
-- **No tracking, no cookies set by us.** The pages set no cookies. Two `localStorage` keys exist: the cookie-notice choice (`111-cookie-consent`) and the demo's simple/advanced mode (`111.demo.mode`). Page views are counted by the host's cookieless analytics, loaded from our own origin (`/_vercel/insights/...`); this is described on the Terms page.
-- **No third-party scripts.** Fonts are downloaded at build time and served from our origin; no font, script or style is fetched from another domain at runtime. The only inline script is the JSON-LD block, built from constants in `src/lib/site.ts`, never from input.
-- **Response headers** set in `next.config.mjs` on every route: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off camera, microphone, geolocation, payment and USB, and a `Content-Security-Policy` with `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'` and `object-src 'none'`. `X-Powered-By` is off. TLS and `Strict-Transport-Security` are provided by the host.
+- **No tracking, no cookies set by us.** The pages set no cookies. Three `localStorage` keys exist: the cookie-notice choice (`111-cookie-consent`) and, for the demo, its simple/advanced mode (`111.demo.mode`) and whether its sidebar is collapsed (`111.demo.rail`). There are no analytics.
+- **No third-party scripts.** Fonts are part of this repository and served from our origin; no font, script or style is fetched from another domain at runtime. The inline scripts are Astro's island loader, the cookie notice, a list of pages the browser may fetch early, and the JSON-LD block. All are fixed at build time, never made from input.
+- **Response headers** set in `public/_headers` on every address: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that turns off camera, microphone, geolocation, payment and USB, and a `Content-Security-Policy` with `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'` and `object-src 'none'`. TLS is provided by the host.
 - **The install command is treated as security-sensitive copy.** The command people are told to run never carries `sudo`, always comes with a "read it first" link to the script's source, and `INSTALL_LIVE` stays `false` until the installer domain actually serves the script. `pnpm check:install` fails the gate if the copyable command and the checked URL ever drift apart, and HEADs the URL once live.
 
 ## How changes are kept safe
 
 - **One lockfile, frozen installs.** `pnpm-lock.yaml` is committed. CI-style installs (`CI=1`, and the host's build) refuse to run if the lockfile does not match `package.json`.
 - **Install scripts are blocked by default.** pnpm 10 runs no dependency lifecycle script unless it is on the allow-list in `pnpm-workspace.yaml` (`allowBuilds`). Adding a package there is a review item.
-- **Pinned toolchain.** `package.json` pins `packageManager` (pnpm 10.28.0) and `engines.node` (22.x), so the host builds with the same versions the gates ran on. The framework and its lint preset are pinned to exact versions, not ranges.
-- **Dependency updates come as pull requests.** `.github/dependabot.yml` opens grouped weekly PRs; each has to pass the full gate below before merge. GitHub's dependency alerts and security updates should be switched on for this repository (see the owner checklist).
-- **Every change runs the full gate.** `pnpm check` = typecheck, lint, 1500+ unit tests, production build, the copy check (which also scans the built HTML and `public/` text files and enforces the `/demo` import denylist), the first-load JavaScript budget, a second production build in the host's output layout (`pnpm build:host`, which reruns the copy check and the budget on it) and the install-URL check. `pnpm e2e` drives the real pages in a browser at phone and desktop widths.
-- **Every pull request is built by the host.** `vercel.json` sets `ignoreCommand` to `exit 1` ("never skip"), so each pull request gets a preview build and a status check before merge, instead of a failure surfacing only on the production build after merge.
+- **Pinned toolchain.** `package.json` pins `packageManager` (pnpm 10.28.0) and Node (22.x, `.nvmrc` and `engines`), so the host builds with the same versions the gates ran on. Astro, its React integration, React and the deploy tool are pinned to exact versions, not ranges.
+- **Dependency updates come as pull requests.** `.github/dependabot.yml` opens grouped weekly PRs, for versions that have been out for at least a week (`minimumReleaseAge` in `pnpm-workspace.yaml` holds local installs to the same rule); each has to pass the full gate below before merge. GitHub's dependency alerts and security updates should be switched on for this repository (see the owner checklist).
+- **Every change runs the full gate.** `pnpm check` = typecheck, lint, about 1,500 unit tests, production build, the copy check (which also scans the built HTML and `public/` text files and enforces the `/demo` import denylist), the JavaScript budget per page, the install-URL check and a dry run of the deploy. `pnpm e2e` drives the real pages in a browser at phone and desktop widths.
+- **Every branch is built by the host.** Each push to a branch other than `main` gets a preview build before merge, so a failure does not surface only on the production build ([docs/deploy.md](docs/deploy.md)).
 - **Branch flow.** Work lands on `main` through pull requests. Direct pushes to `main` should be blocked (owner checklist).
-- **Secrets never go in the repository.** If a secret is ever needed for the build, it goes in the host's encrypted environment settings, not in code, not in `vercel.json`, not in a committed `.env`.
+- **Secrets never go in the repository.** If a secret is ever needed for the build, it goes in the host's encrypted build settings, not in code, not in `cloudflare.config.ts`, not in a committed `.env`.
 
 ## Owner checklist (repository settings, one-time)
 
@@ -73,13 +73,13 @@ These are GitHub settings, not code, so they cannot be shipped in a pull request
 - [ ] Settings → Code security → **Dependabot alerts** and **Dependabot security updates**: on.
 - [ ] Settings → Code security → **Secret scanning** and **Push protection**: on.
 - [ ] Settings → Branches → protect `main`: require a pull request, require the host's build check to pass, no force pushes.
-- [x] Host project: every pull request gets a preview build (`vercel.json` `ignoreCommand`; it overrides the project's Ignored Build Step setting).
+- [ ] Cloudflare: Web Analytics stays off for the domain, including its automatic setup (the Terms say there are no analytics).
 
 ## Known gaps
 
 Listed so nobody has to rediscover them.
 
-- **No nonce-based Content-Security-Policy yet.** The framework's bootstrap and the JSON-LD block are inline scripts, and the host's preview toolbar injects its own on preview builds. A strict `script-src` needs per-request nonces, which means giving this static site a request layer. Until then the policy carries only the directives that do not depend on nonces (listed above).
+- **No `script-src` in the Content-Security-Policy yet.** The pages carry a few inline scripts (listed above). They are fixed at build time, so a strict `script-src` could name their hashes. Until then the policy carries only the directives listed above.
 - **No CI on GitHub.** The gate runs on the developer's machine and the host runs only `build` (which includes the copy check). A GitHub Actions job running `pnpm check` and `pnpm e2e` on every pull request is the obvious next step.
 - **Subresource integrity is not used**, because nothing is loaded from a third-party origin. If that ever changes, add `integrity` attributes or, better, self-host.
 

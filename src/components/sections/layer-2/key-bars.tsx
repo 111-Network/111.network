@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
 import { keyBars, type KeyId } from "./model"
 
-// No hooks and no "use client": rendered on the server inside the card fields
+// No hooks: rendered at build time inside the card fields
 // and on the client inside the peer panel.
 
 /** Props of KeyBars. */

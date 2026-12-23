@@ -1,5 +1,7 @@
 # Website redesign plan: Layers 0–9 + interactive demo
 
+> **Record.** The site has since moved from Next.js on Vercel to Astro on Cloudflare (2026-12). The decisions about product and design below still hold; file names, commands and framework details are those of the time. How it works today: [AGENTS.md](../AGENTS.md).
+
 Status: **built through P5; P4/P5 browser checks and P6 verify landed 2026-11-08** · plan drafted 2026-10-17 · rev 2 (after a 3-judge adversarial review) · source of truth for the logic: `os/README.md`
 Inputs:
 - two research workflows: per-layer concepts + critic, and dashboard inventory + demo design + critic;

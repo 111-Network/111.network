@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Install URL check (docs/REDESIGN-PLAN.md §3.3, W10). Part of `pnpm check`,
- * not of `build`, so a Vercel deploy never depends on the network.
+ * not of `build`, so a deploy never depends on the network.
  *
  * - Always: every INSTALL_COMMANDS string in src/lib/site.ts must contain
  *   INSTALL_URL (the copyable command and the checked URL never drift apart).

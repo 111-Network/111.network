@@ -82,7 +82,7 @@ export const INSTALL_RUN: Readonly<Record<InstallTarget, readonly InstallRunLine
  * Link with `#${ANCHORS.install}`; the element with the id adds `scroll-mt-nav`.
  */
 export const ANCHORS = {
-  /** <main id="main"> in page.tsx (skip link target). */
+  /** <main id="main"> in pages/index.astro (skip link target). */
   main: "main",
   /** The hero install terminal (nav INSTALL on mobile, footer, CTA band). */
   install: "install",

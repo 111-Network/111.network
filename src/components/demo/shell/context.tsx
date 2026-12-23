@@ -1,5 +1,5 @@
 // What the shell offers the views besides the store: the polite announcer and the main scroll area.
-// Client tree only (rendered under DemoApp / DemoWindow, both "use client").
+// Rendered only under DemoApp / DemoWindow, the two islands with a demo store.
 import { createContext, useContext, useEffect, useRef, type RefObject } from "react"
 import { useDemo, useRoute } from "../engine/react"
 import { clampHeading, type HeadingLevel } from "../ui/heading"
